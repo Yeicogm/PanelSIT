@@ -1,7 +1,23 @@
 import { createContext, useContext } from 'react';
 import type { AppState } from './projectReducer';
 import type { AssetEntry } from '../storage/assets';
-import type { CanvasSpec, ImageLayer, Layer, Project, TextLayer } from '../model/project';
+import type {
+  Align,
+  CanvasSpec,
+  FontWeight,
+  ImageLayer,
+  Layer,
+  Project,
+  TextLayer
+} from '../model/project';
+
+export interface WizardComposition {
+  text: string;
+  fontFamily: string;
+  fontWeight: FontWeight;
+  align: Align;
+  imageFile: File | null;
+}
 
 export interface ProjectActions {
   addText(): void;

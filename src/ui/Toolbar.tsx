@@ -1,12 +1,9 @@
 import { useRef, useState } from 'react';
-import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import MuiToolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
@@ -18,6 +15,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
 import UndoIcon from '@mui/icons-material/Undo';
 import type { ExportFormat } from '../canvas/export';
+import { CARTULINA, INK, TEAL } from '../theme';
 
 export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'disabled';
 
@@ -39,11 +37,13 @@ export interface ToolbarProps {
 
 const AUTOSAVE_LABELS: Record<AutosaveStatus, string> = {
   idle: 'Guardado local',
-  saving: 'Guardando...',
+  saving: 'Guardando',
   saved: 'Guardado',
   error: 'Sin autoguardado',
   disabled: 'Sin autoguardado'
 };
+
+const ESCUDO = import.meta.env.BASE_URL + 'img/escudo-marbella.png';
 
 export function Toolbar({
   canUndo,
@@ -64,132 +64,215 @@ export function Toolbar({
   const projectInputRef = useRef<HTMLInputElement | null>(null);
   const [exportAnchor, setExportAnchor] = useState<HTMLElement | null>(null);
 
+  const tool = {
+    color: 'inherit',
+    borderRadius: 0,
+    padding: '6px 12px',
+    fontSize: 12,
+    fontWeight: 500,
+    '&:hover': { backgroundColor: 'rgba(244,241,234,.1)' },
+    '&.Mui-disabled': { color: 'rgba(244,241,234,.28)' }
+  };
+
   return (
-    <AppBar position="static" color="default" enableColorOnDark>
-      <MuiToolbar variant="dense" sx={{ gap: 0.5 }}>
-        {onTogglePanel && (
-          <IconButton edge="start" aria-label="Mostrar panel" onClick={onTogglePanel}>
-            <MenuIcon />
-          </IconButton>
-        )}
-        <Typography variant="h6" sx={{ mr: 1, fontSize: 18, fontWeight: 700 }}>
-          Panel SIT
-        </Typography>
-        <Stack direction="row" spacing={0.5} sx={{ flexGrow: 1, overflowX: 'auto' }}>
-          <Button size="small" startIcon={<TextFieldsIcon />} onClick={onAddText} data-testid="add-text">
-            Texto
-          </Button>
-          <Button
-            size="small"
-            startIcon={<ImageIcon />}
-            onClick={() => imageInputRef.current?.click()}
-            data-testid="add-image"
-          >
-            Imagen
-          </Button>
-          <Button size="small" startIcon={<UndoIcon />} disabled={!canUndo} onClick={onUndo} data-testid="undo">
-            Deshacer
-          </Button>
-          <Button size="small" startIcon={<RedoIcon />} disabled={!canRedo} onClick={onRedo} data-testid="redo">
-            Rehacer
-          </Button>
-          <Button size="small" startIcon={<AddIcon />} onClick={onNewProject} data-testid="new-project">
-            Nuevo
-          </Button>
-          <Button
-            size="small"
-            startIcon={<FolderOpenIcon />}
-            onClick={() => projectInputRef.current?.click()}
-            data-testid="open-project"
-          >
-            Abrir
-          </Button>
-          <Button size="small" startIcon={<SaveIcon />} onClick={onSaveProject} data-testid="save-project">
-            Guardar
-          </Button>
-          <Button
-            size="small"
-            startIcon={<FileDownloadIcon />}
-            disabled={exporting}
-            aria-controls={exportAnchor ? 'export-menu' : undefined}
-            aria-haspopup="true"
-            onClick={(event) => setExportAnchor(event.currentTarget)}
-            data-testid="export"
-          >
-            Exportar
-          </Button>
-          <Menu
-            id="export-menu"
-            anchorEl={exportAnchor}
-            open={Boolean(exportAnchor)}
-            onClose={() => setExportAnchor(null)}
-          >
-            <MenuItem
-              onClick={() => {
-                setExportAnchor(null);
-                onExport('png');
-              }}
-              data-testid="export-png"
-            >
-              PNG
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setExportAnchor(null);
-                onExport('jpeg');
-              }}
-              data-testid="export-jpeg"
-            >
-              JPG
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setExportAnchor(null);
-                onExport('webp');
-              }}
-              data-testid="export-webp"
-            >
-              WebP
-            </MenuItem>
-          </Menu>
-        </Stack>
-        <Chip
-          size="small"
-          variant="outlined"
-          label={AUTOSAVE_LABELS[autosaveStatus]}
-          color={autosaveStatus === 'error' || autosaveStatus === 'disabled' ? 'warning' : 'default'}
-          data-testid="autosave-status"
-        />
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          multiple
-          hidden
-          data-testid="image-input"
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            if (files.length > 0) {
-              onAddImages(files);
-            }
-            event.target.value = '';
+    <Box
+      component="header"
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0,
+        minHeight: 52,
+        px: 1.5,
+        backgroundColor: INK,
+        color: CARTULINA,
+        borderBottom: '1px solid rgba(244,241,234,.12)'
+      }}
+    >
+      {onTogglePanel && (
+        <Button onClick={onTogglePanel} aria-label="Mostrar panel" sx={{ ...tool, minWidth: 0, px: 1 }}>
+          <MenuIcon fontSize="small" />
+        </Button>
+      )}
+      <Box
+        component="img"
+        src={ESCUDO}
+        alt="Escudo de Marbella"
+        sx={{ width: 26, height: 26, mr: 1, display: 'block' }}
+      />
+      <Typography
+        sx={{
+          fontSize: 13,
+          fontWeight: 700,
+          letterSpacing: '.16em',
+          mr: 2,
+          whiteSpace: 'nowrap'
+        }}
+      >
+        PANEL <Box component="span" sx={{ color: TEAL }}>SIT</Box>
+      </Typography>
+      <Stack direction="row" spacing={0} sx={{ overflowX: 'auto' }}>
+        <Button
+          color="inherit"
+          startIcon={<TextFieldsIcon sx={{ fontSize: 18 }} />}
+          onClick={onAddText}
+          data-testid="add-text"
+          sx={tool}
+        >
+          Texto
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<ImageIcon sx={{ fontSize: 18 }} />}
+          onClick={() => imageInputRef.current?.click()}
+          data-testid="add-image"
+          sx={tool}
+        >
+          Imagen
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<UndoIcon sx={{ fontSize: 18 }} />}
+          disabled={!canUndo}
+          onClick={onUndo}
+          data-testid="undo"
+          sx={tool}
+        >
+          Deshacer
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<RedoIcon sx={{ fontSize: 18 }} />}
+          disabled={!canRedo}
+          onClick={onRedo}
+          data-testid="redo"
+          sx={tool}
+        >
+          Rehacer
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+          onClick={onNewProject}
+          data-testid="new-project"
+          sx={tool}
+        >
+          Nuevo
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<FolderOpenIcon sx={{ fontSize: 18 }} />}
+          onClick={() => projectInputRef.current?.click()}
+          data-testid="open-project"
+          sx={tool}
+        >
+          Abrir
+        </Button>
+        <Button
+          color="inherit"
+          startIcon={<SaveIcon sx={{ fontSize: 18 }} />}
+          onClick={onSaveProject}
+          data-testid="save-project"
+          sx={tool}
+        >
+          Guardar
+        </Button>
+      </Stack>
+      <Box sx={{ flex: 1 }} />
+      <Typography
+        sx={{
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: 11,
+          letterSpacing: '.06em',
+          color: autosaveStatus === 'error' || autosaveStatus === 'disabled' ? '#e0a08f' : '#9a9484',
+          mr: 1.5,
+          whiteSpace: 'nowrap'
+        }}
+        data-testid="autosave-status"
+      >
+        {AUTOSAVE_LABELS[autosaveStatus]}
+      </Typography>
+      <Button
+        color="inherit"
+        startIcon={<FileDownloadIcon sx={{ fontSize: 18 }} />}
+        disabled={exporting}
+        aria-controls={exportAnchor ? 'export-menu' : undefined}
+        aria-haspopup="true"
+        onClick={(event) => setExportAnchor(event.currentTarget)}
+        data-testid="export"
+        sx={{
+          ...tool,
+          backgroundColor: TEAL,
+          color: '#ffffff',
+          fontWeight: 600,
+          '&:hover': { backgroundColor: TEAL, filter: 'brightness(1.08)' },
+          '&.Mui-disabled': { backgroundColor: 'rgba(244,241,234,.12)', color: 'rgba(244,241,234,.4)' }
+        }}
+      >
+        Exportar
+      </Button>
+      <Menu
+        id="export-menu"
+        anchorEl={exportAnchor}
+        open={Boolean(exportAnchor)}
+        onClose={() => setExportAnchor(null)}
+      >
+        <MenuItem
+          onClick={() => {
+            setExportAnchor(null);
+            onExport('png');
           }}
-        />
-        <input
-          ref={projectInputRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          data-testid="project-input"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) {
-              onOpenProject(file);
-            }
-            event.target.value = '';
+          data-testid="export-png"
+        >
+          PNG
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExportAnchor(null);
+            onExport('jpeg');
           }}
-        />
-      </MuiToolbar>
-    </AppBar>
+          data-testid="export-jpeg"
+        >
+          JPG
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setExportAnchor(null);
+            onExport('webp');
+          }}
+          data-testid="export-webp"
+        >
+          WebP
+        </MenuItem>
+      </Menu>
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        multiple
+        hidden
+        data-testid="image-input"
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (files.length > 0) {
+            onAddImages(files);
+          }
+          event.target.value = '';
+        }}
+      />
+      <input
+        ref={projectInputRef}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        data-testid="project-input"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) {
+            onOpenProject(file);
+          }
+          event.target.value = '';
+        }}
+      />
+    </Box>
   );
 }

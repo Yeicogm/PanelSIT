@@ -1,3 +1,9 @@
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/500.css';
+import '@fontsource/archivo/600.css';
+import '@fontsource/archivo/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/montserrat/400.css';
@@ -23,6 +29,7 @@ export interface FontOption {
 }
 
 export const FONTS: FontOption[] = [
+  { id: 'archivo', label: 'Archivo', family: 'Archivo', weights: [400, 700] },
   { id: 'inter', label: 'Inter', family: 'Inter', weights: [400, 700] },
   { id: 'montserrat', label: 'Montserrat', family: 'Montserrat', weights: [400, 700] },
   { id: 'playfair', label: 'Playfair Display', family: 'Playfair Display', weights: [400, 700] },
@@ -47,6 +54,8 @@ export async function loadFonts(): Promise<void> {
       requests.push(document.fonts.load(weight + ' 16px "' + font.family + '"'));
     }
   }
+  requests.push(document.fonts.load('400 16px "Archivo"'));
+  requests.push(document.fonts.load('500 16px "IBM Plex Mono"'));
   await Promise.all(requests);
   await document.fonts.ready;
 }

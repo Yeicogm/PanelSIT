@@ -54,9 +54,9 @@ function encodePng(width, height, pixels) {
 
 function drawIcon(size, glyphScale) {
   const px = new Uint8Array(size * size * 4);
-  const bg = [17, 24, 39, 255];
-  const white = [255, 255, 255, 255];
-  const accent = [56, 189, 248, 255];
+  const bg = [20, 24, 28, 255];
+  const white = [0, 144, 177, 255];
+  const accent = [201, 237, 245, 255];
 
   const set = (x, y, color) => {
     if (x < 0 || y < 0 || x >= size || y >= size) return;

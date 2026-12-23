@@ -8,8 +8,10 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { ColorField } from './ColorField';
 import { NumberField } from './NumberField';
+import { SheetTitle } from './SheetTitle';
 import { FONTS } from '../fonts';
 import type { Align, FontWeight, ImageLayer, Layer, TextLayer } from '../model/project';
+import { ENTITY_INKS } from '../theme';
 
 export interface PropertiesPanelProps {
   layer: Layer | null;
@@ -17,21 +19,28 @@ export interface PropertiesPanelProps {
   onChange: (id: string, patch: Partial<TextLayer> | Partial<ImageLayer>, coalesceKey?: string) => void;
 }
 
-const ALIGN_LABELS: Record<Align, string> = {
-  left: 'Izquierda',
-  center: 'Centro',
-  right: 'Derecha'
+const toggleSx = {
+  borderRadius: 0,
+  border: '1px solid',
+  borderColor: 'divider',
+  fontSize: 11,
+  fontWeight: 500,
+  padding: '4px 10px',
+  color: 'text.secondary',
+  '&.Mui-selected': {
+    backgroundColor: 'primary.main',
+    color: 'primary.contrastText',
+    '&:hover': { backgroundColor: 'primary.main' }
+  }
 };
 
 export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPanelProps) {
   if (!layer) {
     return (
       <Box component="section" aria-label="Propiedades">
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
-          Propiedades
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          Selecciona una capa del lienzo para editarla.
+        <SheetTitle>Propiedades</SheetTitle>
+        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+          Selecciona una capa del panel para editarla.
         </Typography>
       </Box>
     );
@@ -41,9 +50,7 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
     const text = layer;
     return (
       <Box component="section" aria-label="Propiedades del texto">
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
-          Propiedades del texto
-        </Typography>
+        <SheetTitle code={text.fontSize + ' px'}>Propiedades del texto</SheetTitle>
         <Stack spacing={1.5}>
           <TextField
             label="Contenido"
@@ -53,21 +60,35 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
             value={text.text}
             onChange={(event) => onChange(text.id, { text: event.target.value }, 'text-content-' + text.id)}
             slotProps={{ htmlInput: { 'data-testid': 'text-content' } as never }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 0 } }}
           />
-          <Select
-            size="small"
-            value={text.fontFamily}
-            onChange={(event) => onChange(text.id, { fontFamily: String(event.target.value) })}
-            displayEmpty
-            inputProps={{ 'data-testid': 'text-font' } as never}
-          >
-            {FONTS.map((font) => (
-              <MenuItem key={font.id} value={font.family} sx={{ fontFamily: font.family }}>
-                {font.label}
-              </MenuItem>
-            ))}
-          </Select>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Box>
+            <Typography
+              sx={{
+                fontSize: 10,
+                letterSpacing: '.14em',
+                textTransform: 'uppercase',
+                color: 'text.secondary',
+                mb: 0.5
+              }}
+            >
+              Fuente
+            </Typography>
+            <Select
+              size="small"
+              value={text.fontFamily}
+              onChange={(event) => onChange(text.id, { fontFamily: String(event.target.value) })}
+              displayEmpty
+              sx={{ borderRadius: 0, fontSize: 13 }}
+            >
+              {FONTS.map((font) => (
+                <MenuItem key={font.id} value={font.family} sx={{ fontFamily: font.family, fontSize: 14 }}>
+                  {font.label}
+                </MenuItem>
+              ))}
+            </Select>
+          </Box>
+          <Stack direction="row" spacing={2}>
             <NumberField
               label="Tamano"
               value={text.fontSize}
@@ -85,53 +106,60 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
               onCommit={(width) => onChange(text.id, { width })}
             />
           </Stack>
-          <ToggleButtonGroup
-            size="small"
-            exclusive
-            value={text.fontWeight}
-            onChange={(_event, value: FontWeight | null) => {
-              if (value) {
-                onChange(text.id, { fontWeight: value });
-              }
-            }}
-          >
-            <ToggleButton value={400}>Normal</ToggleButton>
-            <ToggleButton value={700}>Negrita</ToggleButton>
-          </ToggleButtonGroup>
-          <ToggleButtonGroup
-            size="small"
-            exclusive
-            value={text.align}
-            onChange={(_event, value: Align | null) => {
-              if (value) {
-                onChange(text.id, { align: value });
-              }
-            }}
-          >
-            <ToggleButton value="left">{ALIGN_LABELS.left}</ToggleButton>
-            <ToggleButton value="center">{ALIGN_LABELS.center}</ToggleButton>
-            <ToggleButton value="right">{ALIGN_LABELS.right}</ToggleButton>
-          </ToggleButtonGroup>
-          <ColorField
-            label="Color del texto"
-            value={text.fill}
-            testId="text-color"
-            onChange={(fill) => onChange(text.id, { fill })}
-          />
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Stack direction="row" spacing={2}>
             <NumberField
               label="X"
               value={text.x}
+              min={-4096}
+              max={8192}
               testId="layer-x"
               onCommit={(x) => onChange(text.id, { x })}
             />
             <NumberField
               label="Y"
               value={text.y}
+              min={-4096}
+              max={8192}
               testId="layer-y"
               onCommit={(y) => onChange(text.id, { y })}
             />
           </Stack>
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={text.fontWeight}
+            onChange={(_event, value: FontWeight | null) => {
+              if (value) {
+                onChange(text.id, { fontWeight: value });
+              }
+            }}
+            sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+          >
+            <ToggleButton value={400}>Normal</ToggleButton>
+            <ToggleButton value={700}>Negrita</ToggleButton>
+          </ToggleButtonGroup>
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={text.align}
+            onChange={(_event, value: Align | null) => {
+              if (value) {
+                onChange(text.id, { align: value });
+              }
+            }}
+            sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+          >
+            <ToggleButton value="left">Izquierda</ToggleButton>
+            <ToggleButton value="center">Centro</ToggleButton>
+            <ToggleButton value="right">Derecha</ToggleButton>
+          </ToggleButtonGroup>
+          <ColorField
+            label="Color del texto"
+            value={text.fill}
+            swatches={ENTITY_INKS}
+            testId="text-color"
+            onChange={(fill) => onChange(text.id, { fill })}
+          />
           <NumberField
             label="Rotacion"
             value={text.rotation}
@@ -148,11 +176,9 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
   const image = layer;
   return (
     <Box component="section" aria-label="Propiedades de la imagen">
-      <Typography variant="subtitle2" sx={{ mb: 1 }}>
-        Propiedades de la imagen
-      </Typography>
+      <SheetTitle code={image.width + ' x ' + image.height}>Propiedades de la imagen</SheetTitle>
       <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Stack direction="row" spacing={2}>
           <NumberField
             label="Ancho"
             value={image.width}
@@ -180,16 +206,20 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
             }
           />
         </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Stack direction="row" spacing={2}>
           <NumberField
             label="X"
             value={image.x}
+            min={-4096}
+            max={8192}
             testId="layer-x"
             onCommit={(x) => onChange(image.id, { x })}
           />
           <NumberField
             label="Y"
             value={image.y}
+            min={-4096}
+            max={8192}
             testId="layer-y"
             onCommit={(y) => onChange(image.id, { y })}
           />

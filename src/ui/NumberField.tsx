@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import TextField from '@mui/material/TextField';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { htmlInputProps } from './testId';
 
 export interface NumberFieldProps {
@@ -51,22 +52,51 @@ export function NumberField({
   };
 
   return (
-    <TextField
-      label={label}
-      type="number"
-      size="small"
-      value={text}
-      disabled={disabled}
-      onChange={(event) => setText(event.target.value)}
-      onBlur={commit}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          commit();
-          (event.target as HTMLInputElement).blur();
-        }
-      }}
-      slotProps={{ htmlInput: { ...htmlInputProps(testId), min, max, step } }}
-      sx={{ width: 104 }}
-    />
+    <Box sx={{ minWidth: 96 }}>
+      <Typography
+        variant="caption"
+        sx={{
+          display: 'block',
+          mb: 0.25,
+          fontSize: 10,
+          letterSpacing: '.14em',
+          textTransform: 'uppercase',
+          color: 'text.secondary'
+        }}
+      >
+        {label}
+      </Typography>
+      <Box
+        component="input"
+        type="number"
+        value={text}
+        disabled={disabled}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            commit();
+            (event.target as HTMLInputElement).blur();
+          }
+        }}
+        {...htmlInputProps(testId)}
+        min={min}
+        max={max}
+        step={step}
+        sx={{
+          width: '100%',
+          border: 0,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'transparent',
+          color: 'text.primary',
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: 14,
+          textAlign: 'right',
+          py: 0.25,
+          '&:focus': { outline: 'none', borderColor: 'primary.main' }
+        }}
+      />
+    </Box>
   );
 }

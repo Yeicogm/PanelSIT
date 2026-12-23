@@ -20,6 +20,7 @@ import { getAsset, isIndexedDbAvailable, loadProject, pruneAssets } from '../sto
 import { downloadBlob } from './download';
 import { SidePanel } from './SidePanel';
 import { Toolbar, type AutosaveStatus } from './Toolbar';
+import { CARTULINA } from '../theme';
 
 interface Notice {
   severity: 'success' | 'info' | 'warning' | 'error';
@@ -365,6 +366,9 @@ export function Workspace() {
         justifyContent: 'center',
         overflow: 'hidden',
         bgcolor: 'background.default',
+        backgroundImage:
+          'linear-gradient(rgba(20,24,28,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(20,24,28,.05) 1px, transparent 1px)',
+        backgroundSize: '48px 48px',
         p: 2
       }}
       onDragOver={(event) => {
@@ -384,10 +388,54 @@ export function Workspace() {
       {ready ? (
         <Box
           sx={{
-            boxShadow: '0 8px 30px rgba(15,23,42,0.25)',
-            outline: '1px solid rgba(148,163,184,0.35)'
+            bgcolor: CARTULINA,
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: '0 12px 30px rgba(20,24,28,.18)',
+            borderRadius: 0
           }}
         >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              px: 1.25,
+              py: 0.6,
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              bgcolor: 'rgba(255,255,255,.35)'
+            }}
+          >
+            <Box
+              sx={{
+                width: 10,
+                height: 10,
+                bgcolor: project.canvas.background,
+                border: '1px solid rgba(20,24,28,.3)'
+              }}
+            />
+            <Typography
+              sx={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11,
+                letterSpacing: '.08em'
+              }}
+            >
+              PANEL {project.canvas.width}x{project.canvas.height}
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11,
+                letterSpacing: '.08em',
+                color: 'text.secondary',
+                ml: 'auto'
+              }}
+            >
+              TINTA {project.canvas.background.toUpperCase()}
+            </Typography>
+          </Box>
           <CanvasStage
             canvas={project.canvas}
             layers={project.layers}
@@ -436,7 +484,7 @@ export function Workspace() {
           <Box
             component="aside"
             sx={{
-              width: 340,
+              width: 348,
               flexShrink: 0,
               borderLeft: '1px solid',
               borderColor: 'divider',
