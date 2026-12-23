@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import TextField from '@mui/material/TextField';
 import { htmlInputProps } from './testId';
 
@@ -24,10 +24,12 @@ export function NumberField({
   onCommit
 }: NumberFieldProps) {
   const [text, setText] = useState(String(value));
+  const [syncedValue, setSyncedValue] = useState(value);
 
-  useEffect(() => {
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setText(String(value));
-  }, [value]);
+  }
 
   const commit = () => {
     const parsed = Number(text);

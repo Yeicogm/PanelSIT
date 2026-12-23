@@ -13,7 +13,7 @@ import { buildExportFileName, exportStageToBlob, type ExportFormat } from '../ca
 import { loadFonts } from '../fonts';
 import { deserializeProjectFile, serializeProject } from '../model/serialize';
 import { validateProject } from '../model/validation';
-import { useProject } from '../state/ProjectContext';
+import { useProject } from '../state/context';
 import { decodeImageBlob, type AssetEntry } from '../storage/assets';
 import { createAutosave, type AutosaveController } from '../storage/autosave';
 import { getAsset, isIndexedDbAvailable, loadProject, pruneAssets } from '../storage/db';
@@ -143,6 +143,7 @@ export function Workspace() {
       getProject: () => projectRef.current,
       getAssetIds: () => assetIdsRef.current,
       onError: () => setAutosaveStatus('error'),
+      onSaving: () => setAutosaveStatus('saving'),
       onSaved: () => setAutosaveStatus('saved')
     });
     autosaveRef.current = controller;
@@ -153,7 +154,6 @@ export function Workspace() {
     if (!ready) {
       return;
     }
-    setAutosaveStatus((current) => (current === 'error' ? current : 'saving'));
     autosaveRef.current?.schedule();
   }, [project, ready]);
 

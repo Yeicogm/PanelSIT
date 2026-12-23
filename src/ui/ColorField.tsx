@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -16,10 +16,12 @@ const HEX_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 export function ColorField({ label, value, testId, onChange }: ColorFieldProps) {
   const [text, setText] = useState(value);
+  const [syncedValue, setSyncedValue] = useState(value);
 
-  useEffect(() => {
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setText(value);
-  }, [value]);
+  }
 
   const commit = () => {
     const candidate = text.trim().startsWith('#') ? text.trim() : '#' + text.trim();

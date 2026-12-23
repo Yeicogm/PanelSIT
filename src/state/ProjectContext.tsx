@@ -1,14 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  type ReactNode
-} from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   cloneProject,
   createEmptyProject,
@@ -24,34 +14,8 @@ import {
 import { contrastingTextColor, initialImagePlacement, scaleLayersToCanvas } from '../model/geometry';
 import { createAssetId, decodeImageBlob, isAcceptedImageType, type AssetEntry } from '../storage/assets';
 import { deleteAsset, putAsset } from '../storage/db';
-import { appReducer, createInitialState, type AppState } from './projectReducer';
-
-export interface ProjectActions {
-  addText(): void;
-  addImages(files: File[]): Promise<number>;
-  updateLayer(id: string, patch: Partial<TextLayer> | Partial<ImageLayer>, coalesceKey?: string): void;
-  deleteLayer(id: string): void;
-  moveLayer(id: string, direction: 'up' | 'down'): void;
-  setCanvasSize(width: number, height: number): void;
-  setBackground(background: string): void;
-  scaleLayersToCurrentSize(): void;
-  undo(): void;
-  redo(): void;
-  select(id: string | null): void;
-  resetProject(): void;
-  loadProject(project: Project, assets: Record<string, AssetEntry>): void;
-}
-
-export interface ProjectContextValue {
-  state: AppState;
-  project: Project;
-  selectedLayer: Layer | null;
-  assets: Record<string, AssetEntry>;
-  previousCanvas: CanvasSpec | null;
-  actions: ProjectActions;
-}
-
-const ProjectContext = createContext<ProjectContextValue | null>(null);
+import { appReducer, createInitialState } from './projectReducer';
+import { ProjectContext, type ProjectActions, type ProjectContextValue } from './context';
 
 export function ProjectProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, undefined, () => createInitialState(createEmptyProject()));
@@ -298,10 +262,3 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;
 }
 
-export function useProject(): ProjectContextValue {
-  const value = useContext(ProjectContext);
-  if (!value) {
-    throw new Error('useProject debe usarse dentro de ProjectProvider');
-  }
-  return value;
-}
