@@ -42,11 +42,71 @@ async function setHex(page: Page, testId: string, value: string): Promise<void> 
   await field.press('Enter');
 }
 
+async function dismissWizard(page: Page): Promise<void> {
+  const wizard = page.getByTestId('wizard');
+  await page
+    .locator('.konvajs-content canvas')
+    .first()
+    .waitFor({ state: 'attached', timeout: 15000 });
+  const appeared = await wizard
+    .waitFor({ state: 'attached', timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!appeared) {
+    return;
+  }
+  await page.getByTestId('wizard-skip').click();
+  await wizard.waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined);
+}
+
 test.describe('Panel SIT', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await dismissWizard(page);
     await expect(page.getByTestId('add-text')).toBeVisible();
     await expect(page.getByTestId('canvas-width')).toHaveValue('512');
+  });
+
+  test('el asistente crea un panel con el texto pedido', async ({ page }) => {
+    await page.getByTestId('open-assistant').click();
+    await expect(page.getByTestId('wizard')).toBeVisible();
+    await page.getByTestId('wizard-text').fill('SIT 2026');
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-image-no').click();
+    await page.getByTestId('wizard-create').click();
+
+    await expect(page.getByTestId('wizard')).toHaveCount(0);
+    await expect(page.getByTestId('layer-row')).toHaveCount(1);
+    await expect(page.getByTestId('canvas-width')).toHaveValue('512');
+    await expect(page.getByTestId('canvas-height')).toHaveValue('384');
+
+    await page.locator('[data-testid^="layer-item-"]').first().click();
+    await expect(page.getByTestId('text-content')).toHaveValue('SIT 2026');
+    expect(Number(await page.getByTestId('text-font-size').inputValue())).toBeGreaterThan(0);
+  });
+
+  test('el asistente coloca la imagen a la izquierda y el texto a la derecha', async ({ page }) => {
+    await page.getByTestId('open-assistant').click();
+    await expect(page.getByTestId('wizard')).toBeVisible();
+    await page.getByTestId('wizard-text').fill('SIT 2026');
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-image-yes').click();
+    await page.locator('[data-testid="wizard-image-input"]').setInputFiles(FIXTURE);
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-create').click();
+
+    await expect(page.getByTestId('wizard')).toHaveCount(0);
+    await expect(page.getByTestId('layer-row')).toHaveCount(2);
+
+    const items = page.locator('[data-testid^="layer-item-"]');
+    await items.nth(0).click();
+    const textX = Number(await page.getByTestId('layer-x').inputValue());
+    await items.nth(1).click();
+    const imageX = Number(await page.getByTestId('layer-x').inputValue());
+
+    expect(imageX).toBeLessThan(textX);
+    expect(imageX).toBeLessThan(60);
+    expect(textX).toBeGreaterThan(200);
   });
 
   test('anade texto y cambia los colores del texto y del fondo', async ({ page }) => {
@@ -171,11 +231,15 @@ test.describe('Panel SIT', () => {
 
   test('sigue funcionando sin conexion', async ({ page, context }) => {
     await page.goto('/');
-    await page.evaluate(() => navigator.serviceWorker.ready);
+    await dismissWizard(page);
+    await page
+      .waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, { timeout: 20000 })
+      .catch(() => undefined);
     await page.getByTestId('add-text').click();
 
     await context.setOffline(true);
     await page.reload();
+    await dismissWizard(page);
 
     await expect(page.getByTestId('add-text')).toBeVisible();
     await page.getByTestId('add-text').click();

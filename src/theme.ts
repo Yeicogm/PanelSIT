@@ -5,6 +5,7 @@ export const CARTULINA = '#f4f1ea';
 export const BOARD = '#e9e5dc';
 export const TEAL = '#0090b1';
 export const PAPER_TEAL = '#c9edf5';
+export const TEAL_TEXT = '#00718f';
 export const HAIRLINE = '#d5cfc2';
 export const INK_SOFT = '#6f6a5f';
 
@@ -16,15 +17,16 @@ export function buildTheme(): Theme {
   return createTheme({
     palette: {
       mode: 'light',
-      primary: { main: TEAL, contrastText: '#ffffff' },
+      primary: { main: TEAL, contrastText: INK },
       background: {
-        default: BOARD,
-        paper: '#fbf9f4'
+        default: PAPER_TEAL,
+        paper: '#ffffff'
       },
       divider: HAIRLINE,
       text: {
         primary: INK,
-        secondary: INK_SOFT
+        secondary: INK_SOFT,
+        disabled: 'rgba(20,24,28,.58)'
       }
     },
     shape: { borderRadius: 3 },
@@ -41,6 +43,9 @@ export function buildTheme(): Theme {
             textTransform: 'none',
             fontWeight: 500,
             letterSpacing: '.01em'
+          },
+          disabled: {
+            color: 'rgba(20,24,28,.58)'
           }
         }
       },

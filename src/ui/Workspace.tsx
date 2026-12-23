@@ -18,6 +18,7 @@ import { decodeImageBlob, type AssetEntry } from '../storage/assets';
 import { createAutosave, type AutosaveController } from '../storage/autosave';
 import { getAsset, isIndexedDbAvailable, loadProject, pruneAssets } from '../storage/db';
 import { downloadBlob } from './download';
+import { OnboardingWizard } from './OnboardingWizard';
 import { SidePanel } from './SidePanel';
 import { Toolbar, type AutosaveStatus } from './Toolbar';
 import { CARTULINA } from '../theme';
@@ -50,6 +51,7 @@ export function Workspace() {
   const [exporting, setExporting] = useState(false);
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [panelOpen, setPanelOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   useEffect(() => {
     projectRef.current = project;
@@ -77,12 +79,17 @@ export function Workspace() {
           severity: 'warning',
           message: 'Este navegador no permite guardar el proyecto automaticamente.'
         });
+        setWizardOpen(true);
         return;
       }
 
       try {
         const stored = await loadProject();
-        if (!stored || cancelled) {
+        if (cancelled) {
+          return;
+        }
+        if (!stored) {
+          setWizardOpen(true);
           return;
         }
         const validation = validateProject(stored);
@@ -132,6 +139,7 @@ export function Workspace() {
         void pruneAssets(ids).catch(() => undefined);
       } catch {
         setNotice({ severity: 'error', message: 'No se pudo restaurar el proyecto guardado.' });
+        setWizardOpen(true);
       }
     };
 
@@ -367,7 +375,7 @@ export function Workspace() {
         overflow: 'hidden',
         bgcolor: 'background.default',
         backgroundImage:
-          'linear-gradient(rgba(20,24,28,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(20,24,28,.05) 1px, transparent 1px)',
+          'linear-gradient(rgba(20,24,28,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,24,28,.035) 1px, transparent 1px)',
         backgroundSize: '48px 48px',
         p: 2
       }}
@@ -471,8 +479,10 @@ export function Workspace() {
         onRedo={actions.redo}
         onNewProject={() => {
           actions.resetProject();
+          setWizardOpen(true);
           setNotice({ severity: 'info', message: 'Proyecto nuevo.' });
         }}
+        onOpenAssistant={() => setWizardOpen(true)}
         onOpenProject={(file) => void handleOpenProject(file)}
         onSaveProject={() => void handleSaveProject()}
         onExport={(format) => void handleExport(format)}
@@ -501,6 +511,11 @@ export function Workspace() {
           <Box sx={{ maxHeight: '70vh', overflowY: 'auto', width: '100vw' }}>{sidePanel}</Box>
         </Drawer>
       )}
+      <OnboardingWizard
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onCreate={actions.composeFromWizard}
+      />
       <Snackbar
         open={Boolean(notice)}
         autoHideDuration={4200}

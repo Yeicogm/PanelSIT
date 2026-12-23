@@ -43,7 +43,7 @@ export function ColorField({ label, value, swatches, testId, onChange }: ColorFi
         sx={{
           display: 'block',
           mb: 0.75,
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: '.14em',
           textTransform: 'uppercase',
           color: 'text.secondary'

@@ -58,7 +58,7 @@ export function NumberField({
         sx={{
           display: 'block',
           mb: 0.25,
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: '.14em',
           textTransform: 'uppercase',
           color: 'text.secondary'

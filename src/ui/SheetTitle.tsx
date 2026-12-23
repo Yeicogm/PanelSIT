@@ -12,7 +12,7 @@ export function SheetTitle({ children, code }: SheetTitleProps) {
     <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 1.25 }}>
       <Typography
         sx={{
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: 600,
           letterSpacing: '.16em',
           textTransform: 'uppercase',
@@ -25,7 +25,7 @@ export function SheetTitle({ children, code }: SheetTitleProps) {
         <Typography
           sx={{
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 10,
+            fontSize: 11,
             letterSpacing: '.06em',
             color: 'text.secondary',
             opacity: 0.75

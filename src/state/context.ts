@@ -33,6 +33,7 @@ export interface ProjectActions {
   select(id: string | null): void;
   resetProject(): void;
   loadProject(project: Project, assets: Record<string, AssetEntry>): void;
+  composeFromWizard(input: WizardComposition): Promise<void>;
 }
 
 export interface ProjectContextValue {

@@ -129,8 +129,10 @@ export function CanvasStage({
           anchorStrokeWidth={2}
           anchorCornerRadius={2}
           padding={3}
-          borderStroke="#38bdf8"
+          borderStroke="#0090b1"
           borderStrokeWidth={1.5}
+          anchorStroke="#0090b1"
+          anchorFill="#f4f1ea"
           rotateAnchorOffset={28}
         />
       </Layer>

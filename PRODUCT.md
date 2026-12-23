@@ -40,6 +40,7 @@ Flujo habitual: elegir tamaño de panel, escribir el texto, pegar o cargar una i
 ## Brand Commitments
 
 - Nombre del producto: Panel SIT.
+- Activo de marca disponible: el escudo de la entidad en `public/img/escudo-marbella.png`, con su tinta #0090b1 y su papel #c9edf5. Es la unica guia de marca que hay hoy.
 - La interfaz está en español; los identificadores técnicos, en inglés.
 - El color de fondo por defecto es blanco y el texto nuevo elige negro o blanco según la luminancia del fondo.
 - El repositorio no contiene activos de marca de la entidad: el logotipo y los colores corporativos尚未 están disponibles y deben aportarlos la entidad.
@@ -47,6 +48,7 @@ Flujo habitual: elegir tamaño de panel, escribir el texto, pegar o cargar una i
 ## Evidence on Hand
 
 - Fixture de imagen de las pruebas (tests/e2e/fixtures/sample.png) y juego de tipografías OFL completo.
+- El escudo de la entidad (public/img/escudo-marbella.png), del que se han extraido la tinta #0090b1 y el papel #c9edf5.
 - No hay piezas reales de clientes, ni plantillas, ni guia de estilo de la entidad en el repositorio.
 
 ## Product Principles

@@ -6,6 +6,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import ImageIcon from '@mui/icons-material/Image';
@@ -32,6 +33,7 @@ export interface ToolbarProps {
   onOpenProject: (file: File) => void;
   onSaveProject: () => void;
   onExport: (format: ExportFormat) => void;
+  onOpenAssistant?: () => void;
   onTogglePanel?: () => void;
 }
 
@@ -58,6 +60,7 @@ export function Toolbar({
   onOpenProject,
   onSaveProject,
   onExport,
+  onOpenAssistant,
   onTogglePanel
 }: ToolbarProps) {
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,6 +132,17 @@ export function Toolbar({
         >
           Imagen
         </Button>
+        {onOpenAssistant && (
+          <Button
+            color="inherit"
+            startIcon={<AutoAwesomeIcon sx={{ fontSize: 18 }} />}
+            onClick={onOpenAssistant}
+            data-testid="open-assistant"
+            sx={tool}
+          >
+            Asistente
+          </Button>
+        )}
         <Button
           color="inherit"
           startIcon={<UndoIcon sx={{ fontSize: 18 }} />}
@@ -202,7 +216,7 @@ export function Toolbar({
         sx={{
           ...tool,
           backgroundColor: TEAL,
-          color: '#ffffff',
+          color: INK,
           fontWeight: 600,
           '&:hover': { backgroundColor: TEAL, filter: 'brightness(1.08)' },
           '&.Mui-disabled': { backgroundColor: 'rgba(244,241,234,.12)', color: 'rgba(244,241,234,.4)' }

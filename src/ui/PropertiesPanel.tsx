@@ -65,7 +65,7 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
           <Box>
             <Typography
               sx={{
-                fontSize: 10,
+                fontSize: 11,
                 letterSpacing: '.14em',
                 textTransform: 'uppercase',
                 color: 'text.secondary',

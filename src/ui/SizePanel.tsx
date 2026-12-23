@@ -13,7 +13,7 @@ import {
   validateCanvasSize
 } from '../model/presets';
 import type { CanvasSpec } from '../model/project';
-import { ENTITY_INKS } from '../theme';
+import { ENTITY_INKS, INK, TEAL_TEXT } from '../theme';
 
 export interface SizePanelProps {
   canvas: CanvasSpec;
@@ -48,7 +48,7 @@ export function SizePanel({
               data-testid={'preset-' + preset.id}
               sx={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 10,
+                fontSize: 11,
                 letterSpacing: '.04em',
                 px: 1,
                 py: 0.5,
@@ -107,7 +107,15 @@ export function SizePanel({
         disabled={!canScaleLayers}
         onClick={onScaleLayers}
         data-testid="scale-layers"
-        sx={{ mt: 1.5, px: 0, fontSize: 12, textDecoration: 'underline', textUnderlineOffset: 3 }}
+        sx={{
+          mt: 1.5,
+          px: 0,
+          fontSize: 12,
+          color: TEAL_TEXT,
+          textDecoration: 'underline',
+          textUnderlineOffset: 3,
+          '&:hover': { color: INK }
+        }}
       >
         Escalar capas al nuevo tamano
       </Button>

@@ -5,7 +5,10 @@ import {
   createImageLayer,
   createTextLayer,
   nextLayerId,
+  DEFAULT_PANEL_HEIGHT,
+  DEFAULT_PANEL_WIDTH,
   DEFAULT_TEXT_WIDTH,
+  PROJECT_VERSION,
   type CanvasSpec,
   type ImageLayer,
   type Layer,
@@ -13,10 +16,17 @@ import {
   type TextLayer
 } from '../model/project';
 import { contrastingTextColor, initialImagePlacement, scaleLayersToCanvas } from '../model/geometry';
+import { composePanel } from '../model/composition';
+import { browserTextMeasurer } from '../canvas/measure';
 import { createAssetId, decodeImageBlob, isAcceptedImageType, type AssetEntry } from '../storage/assets';
 import { deleteAsset, putAsset } from '../storage/db';
 import { appReducer, createInitialState } from './projectReducer';
-import { ProjectContext, type ProjectActions, type ProjectContextValue } from './context';
+import {
+  ProjectContext,
+  type ProjectActions,
+  type ProjectContextValue,
+  type WizardComposition
+} from './context';
 
 export function ProjectProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, undefined, () => createInitialState(createEmptyProject()));
@@ -35,12 +45,14 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     dispatch({
       type: 'apply',
       updater: (current) => {
+        const width = Math.max(80, Math.min(DEFAULT_TEXT_WIDTH, current.canvas.width - 40));
+        const fontSize = Math.max(16, Math.round(current.canvas.height / 8));
         const layer = createTextLayer({
           id,
-          x: Math.round(current.canvas.width / 2 - 100),
-          y: Math.round(current.canvas.height / 2 - 32),
-          width: Math.max(80, Math.min(DEFAULT_TEXT_WIDTH, current.canvas.width - 40)),
-          fontSize: Math.max(16, Math.round(current.canvas.height / 8)),
+          x: Math.round((current.canvas.width - width) / 2),
+          y: Math.round((current.canvas.height - fontSize * 1.25) / 2),
+          width,
+          fontSize,
           fill: contrastingTextColor(current.canvas.background)
         });
         return { ...current, layers: [...current.layers, layer] };
@@ -215,6 +227,93 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     setPreviousCanvas(null);
   }, []);
 
+  const composeFromWizard = useCallback(async (input: WizardComposition) => {
+    const canvas: CanvasSpec = {
+      width: DEFAULT_PANEL_WIDTH,
+      height: DEFAULT_PANEL_HEIGHT,
+      background: '#ffffff'
+    };
+
+    let asset: { id: string; blob: Blob; canvas: HTMLCanvasElement; name: string } | null = null;
+    if (input.imageFile) {
+      try {
+        const blob = input.imageFile.slice(0, input.imageFile.size, input.imageFile.type);
+        const decoded = await decodeImageBlob(blob);
+        asset = { id: createAssetId(), blob, canvas: decoded, name: input.imageFile.name };
+      } catch {
+        asset = null;
+      }
+    }
+
+    const composition = composePanel(
+      {
+        canvas,
+        text: input.text,
+        font: { family: input.fontFamily, weight: input.fontWeight },
+        align: input.align,
+        image: asset
+          ? { naturalWidth: asset.canvas.width, naturalHeight: asset.canvas.height }
+          : null
+      },
+      browserTextMeasurer
+    );
+
+    const layers: Layer[] = [];
+    if (asset && composition.image) {
+      layers.push(
+        createImageLayer({
+          assetId: asset.id,
+          x: composition.image.x,
+          y: composition.image.y,
+          width: composition.image.width,
+          height: composition.image.height
+        })
+      );
+    }
+
+    const textLayer = createTextLayer({
+      x: composition.text.x,
+      y: composition.text.y,
+      text: input.text,
+      fontFamily: input.fontFamily,
+      fontSize: composition.text.fontSize,
+      fontWeight: input.fontWeight,
+      fill: contrastingTextColor(canvas.background),
+      align: input.align,
+      width: composition.text.width
+    });
+    layers.push(textLayer);
+
+    dispatch({
+      type: 'apply',
+      updater: () => ({ version: PROJECT_VERSION, canvas, layers })
+    });
+    dispatch({ type: 'select', id: textLayer.id });
+    setPreviousCanvas(null);
+
+    if (asset) {
+      const entry: AssetEntry = {
+        id: asset.id,
+        blob: asset.blob,
+        canvas: asset.canvas,
+        name: asset.name,
+        mime: asset.blob.type
+      };
+      setAssets((current) => ({ ...current, [asset.id]: entry }));
+      try {
+        await putAsset({
+          id: asset.id,
+          blob: asset.blob,
+          name: asset.name,
+          mime: asset.blob.type,
+          createdAt: Date.now()
+        });
+      } catch {
+        // El recurso queda solo en memoria si el navegador no lo guarda.
+      }
+    }
+  }, []);
+
   const selectedLayer = useMemo(() => {
     if (!state.selectedId) {
       return null;
@@ -236,7 +335,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       redo,
       select,
       resetProject,
-      loadProject
+      loadProject,
+      composeFromWizard
     }),
     [
       addText,
@@ -251,7 +351,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       redo,
       select,
       resetProject,
-      loadProject
+      loadProject,
+      composeFromWizard
     ]
   );
 

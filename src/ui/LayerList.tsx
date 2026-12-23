@@ -43,6 +43,7 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
             return (
               <Box
                 key={layer.id}
+                data-testid="layer-row"
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -100,7 +101,7 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
                 <Typography
                   sx={{
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10,
+                    fontSize: 11,
                     color: active ? 'text.primary' : 'text.secondary',
                     opacity: active ? 1 : 0.6,
                     flexShrink: 0
