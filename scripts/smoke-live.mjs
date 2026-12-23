@@ -10,7 +10,7 @@ page.on('console', (message) => {
   }
 });
 
-await page.goto('https://yeicogm.github.io/panel-sit/', { waitUntil: 'networkidle' });
+await page.goto('https://yeicogm.github.io/PanelSIT/', { waitUntil: 'networkidle' });
 await page.getByTestId('add-text').click();
 await page.getByTestId('background-text').fill('#ff0000');
 await page.getByTestId('background-text').press('Enter');
