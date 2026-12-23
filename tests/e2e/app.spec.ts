@@ -42,7 +42,7 @@ async function setHex(page: Page, testId: string, value: string): Promise<void> 
   await field.press('Enter');
 }
 
-test.describe('TextToImg', () => {
+test.describe('Panel SIT', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('add-text')).toBeVisible();
