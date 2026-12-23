@@ -38,7 +38,7 @@ export function SizePanel({
         Lienzo
       </Typography>
       <Stack spacing={1.5}>
-        <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {SIZE_PRESETS.map((preset) => (
             <Chip
               key={preset.id}
@@ -50,7 +50,7 @@ export function SizePanel({
             />
           ))}
         </Stack>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <NumberField
             label="Ancho"
             value={canvas.width}

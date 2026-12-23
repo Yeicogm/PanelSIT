@@ -1,5 +1,4 @@
 import { MAX_CANVAS_SIZE, MIN_CANVAS_SIZE } from './presets';
-import type { Project } from './project';
 
 export interface ValidationResult {
   ok: boolean;

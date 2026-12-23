@@ -63,7 +63,7 @@ export function NumberField({
           (event.target as HTMLInputElement).blur();
         }
       }}
-      slotProps={{ htmlInput: htmlInputProps(testId) }}
+      slotProps={{ htmlInput: { ...htmlInputProps(testId), min, max, step } }}
       sx={{ width: 104 }}
     />
   );

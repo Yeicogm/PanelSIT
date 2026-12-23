@@ -67,7 +67,7 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
               </MenuItem>
             ))}
           </Select>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <NumberField
               label="Tamano"
               value={text.fontSize}
@@ -108,9 +108,9 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
               }
             }}
           >
-            <ToggleButton value="left">Izq.</ToggleButton>
-            <ToggleButton value="center">Centro</ToggleButton>
-            <ToggleButton value="right">Der.</ToggleButton>
+            <ToggleButton value="left">{ALIGN_LABELS.left}</ToggleButton>
+            <ToggleButton value="center">{ALIGN_LABELS.center}</ToggleButton>
+            <ToggleButton value="right">{ALIGN_LABELS.right}</ToggleButton>
           </ToggleButtonGroup>
           <ColorField
             label="Color del texto"
@@ -138,7 +138,7 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
         Propiedades de la imagen
       </Typography>
       <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <NumberField
             label="Ancho"
             value={image.width}

@@ -39,7 +39,7 @@ export function ColorField({ label, value, testId, onChange }: ColorFieldProps) 
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
         {label}
       </Typography>
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <input
           type="color"
           aria-label={label}

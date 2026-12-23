@@ -6,7 +6,8 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import Typography from '@mui/material/Typography';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { layerLabel, type Layer } from '../model/project';
@@ -35,7 +36,7 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
                   <IconButton
                     size="small"
                     edge="start"
-                    aria-label={'Subir capa ' + layer.label}
+                    aria-label={'Subir capa ' + layerLabel(layer)}
                     onClick={() => onMove(layer.id, 'up')}
                   >
                     <KeyboardArrowUpIcon fontSize="inherit" />
@@ -44,7 +45,7 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
                 <Tooltip title="Bajar">
                   <IconButton
                     size="small"
-                    aria-label={'Bajar capa ' + layer.label}
+                    aria-label={'Bajar capa ' + layerLabel(layer)}
                     onClick={() => onMove(layer.id, 'down')}
                   >
                     <KeyboardArrowDownIcon fontSize="inherit" />
@@ -54,20 +55,23 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
                   <IconButton
                     size="small"
                     edge="end"
-                    aria-label={'Borrar capa ' + layer.label}
+                    aria-label={'Borrar capa ' + layerLabel(layer)}
                     onClick={() => onDelete(layer.id)}
                   >
-                    <DeleteOutlineIcon fontSize="inherit" />
+                    <DeleteOutlinedIcon fontSize="inherit" />
                   </IconButton>
                 </Tooltip>
               </Stack>
             }
           >
-            <ListItemButton selected={layer.id === selectedId} onClick={() => onSelect(layer.id)}>
+            <ListItemButton
+              selected={layer.id === selectedId}
+              onClick={() => onSelect(layer.id)}
+              data-testid={'layer-item-' + layer.id}
+            >
               <ListItemText
                 primary={layerLabel(layer)}
                 secondary={layer.type === 'text' ? 'Texto' : 'Imagen'}
-                slotProps={{ primary: { 'data-testid': 'layer-item-' + layer.id } }}
               />
             </ListItemButton>
           </ListItem>

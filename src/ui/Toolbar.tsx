@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react';
 import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import Toolbar from '@mui/material/Toolbar';
-import Tooltip from '@mui/material/Tooltip';
+import MuiToolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
@@ -68,7 +66,7 @@ export function Toolbar({
 
   return (
     <AppBar position="static" color="default" enableColorOnDark>
-      <Toolbar variant="dense" sx={{ gap: 0.5 }}>
+      <MuiToolbar variant="dense" sx={{ gap: 0.5 }}>
         {onTogglePanel && (
           <IconButton edge="start" aria-label="Mostrar panel" onClick={onTogglePanel}>
             <MenuIcon />
@@ -191,8 +189,7 @@ export function Toolbar({
             event.target.value = '';
           }}
         />
-        <Box sx={{ display: 'none' }}>{canUndo && canRedo ? '' : ''}</Box>
-      </Toolbar>
+      </MuiToolbar>
     </AppBar>
   );
 }

@@ -78,7 +78,7 @@ export async function exportStageToBlob(
 ): Promise<Blob> {
   const target = snapshotToCanvas(stage, canvas);
   const mime = EXPORT_MIME[format];
-  const blob = await new Promise<Blob | null>((resolve, reject) => {
+  const blob = await new Promise<Blob>((resolve, reject) => {
     try {
       target.toBlob((value) => {
         if (value) {

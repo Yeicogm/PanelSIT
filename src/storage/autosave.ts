@@ -6,6 +6,7 @@ export interface AutosaveOptions {
   getAssetIds: () => string[];
   delay?: number;
   onError?: (error: unknown) => void;
+  onSaved?: () => void;
 }
 
 export interface AutosaveController {
@@ -25,6 +26,7 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
     try {
       await saveProject(options.getProject());
       await pruneAssets(options.getAssetIds());
+      options.onSaved?.();
     } catch (error) {
       options.onError?.(error);
     }
