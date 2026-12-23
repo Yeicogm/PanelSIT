@@ -16,6 +16,7 @@ test-results
 playwright-report
 blob-report
 .playwright
+.seed-output.txt
 
 # Editor directories and files
 .vscode/*

@@ -1,0 +1,256 @@
+{
+  "title": "Elige el mundo visual de Panel SIT",
+  "question": "El dado asigno El Muestrario. Puedes quedartelo, tomar una alternativa o pedir otra mano.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "El Muestrario",
+      "kicker": "EL DADO",
+      "lineage": "muestrarios de color de imprenta",
+      "thesis": "La herramienta de paneles convertida en un muestrario: el color es el dato y cada muestra es una capa.",
+      "palette": [
+        "#f4f1ea",
+        "#14181c",
+        "#c8452f",
+        "#1f6f6b"
+      ],
+      "materials": [
+        "carton de muestra",
+        "tinta plana",
+        "plexi mate"
+      ],
+      "viewport": "El panel flota sobre un carton de muestra y una tira de muestras gobierna los controles.",
+      "risk": "Si el color no hace trabajo real, el muestrario queda en textura y no en herramienta.",
+      "raised": [
+        {
+          "from": "challenger-metro",
+          "raise": "El color es material: la barra y el panel de control se tiñen con la tinta activa en vez de gris neutro."
+        },
+        {
+          "from": "challenger-manual",
+          "raise": "Cada seccion del panel lateral es una hoja de color propia y la pila de capas se lee como un tab rail escalonado."
+        },
+        {
+          "from": "challenger-wayfinding",
+          "raise": "Las capas se ordenan como lineas de un diagrama, con un interchange en la capa activa y solo su corredor desplegado."
+        },
+        {
+          "from": "challenger-cassette",
+          "raise": "El panel y su ficha de proyecto son dos mitades de un mismo objeto y las cifras se alinean a la derecha contra el margen."
+        },
+        {
+          "from": "challenger-saville",
+          "raise": "La lista de capas usa tiras de color en vez de nombres largos: solo la capa activa se decodifica a color."
+        },
+        {
+          "from": "challenger-datamatics",
+          "raise": "Las medidas van en monoespaciada tabular apretada y los filetes de un pelo sustituyen a las tarjetas."
+        }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.webp",
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "La Diapositiva Maestra",
+      "kicker": "IMPECCABLE'S PICK",
+      "lineage": "plantillas maestras de presentacion 4:3",
+      "thesis": "El panel como una diapositiva maestra: retícula, titulo, pie, y todo lo demas encima.",
+      "palette": [
+        "#f6f4ef",
+        "#1b1f24",
+        "#2f6df0",
+        "#e0a12b"
+      ],
+      "materials": [
+        "cartulina",
+        "reticula de doce columnas",
+        "proyeccion"
+      ],
+      "viewport": "El panel como diapositiva con retícula visible y zonas fantasma; el inspector como su esquema.",
+      "risk": "Es la direccion mas obvia de la categoria: el 4:3 con retícula es lo que todo el mundo espera.",
+      "comp": ".impeccable/mocks/decision/model-pick.webp",
+      "html": ".impeccable/mocks/decision/model-pick.html"
+    },
+    {
+      "id": "challenger-manual",
+      "kind": "challenger",
+      "catalogId": "rw-manual-acetate-tab-board",
+      "label": "El Manual de Referencia",
+      "verdict": "competitive",
+      "lineage": "manuales de referencia en caja, con divisores de color",
+      "thesis": "El inspector como un manual abierto: cada seccion es una hoja de acetato sobre su divisor.",
+      "palette": [
+        "#f6f3ea",
+        "#b8451f",
+        "#e8b21c",
+        "#177a7a"
+      ],
+      "materials": [
+        "acetato leche",
+        "carton divisor",
+        "tipografia universal"
+      ],
+      "viewport": "Hojas apiladas sobre un divisor de color, con el rail de pestanas bajando por el canto.",
+      "case": "Encaja con el publico: el manual de marca es su objeto diario. Pierde en claridad porque leer una propiedad no puede costar un giro.",
+      "risk": "Friccion fisica en un herramienta de trabajo: el inspector no puede ser un libro que se hojea.",
+      "hero": "https://impeccable.style/worlds/cards/rw-manual-acetate-tab-board-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/rw-manual-acetate-tab-board.webp",
+      "comp": ".impeccable/mocks/decision/challenger-manual.webp",
+      "html": ".impeccable/mocks/decision/challenger-manual.html"
+    },
+    {
+      "id": "challenger-wayfinding",
+      "kind": "challenger",
+      "catalogId": "wayfinding-cartography-signage-midnight-transit-diagram",
+      "label": "El Diagrama de Lineas",
+      "verdict": "competitive",
+      "lineage": "senaletica de metro: enamel de medianoche y lineas de color",
+      "thesis": "Las capas como lineas de un diagrama: orden por linea y un interchange en la capa activa.",
+      "palette": [
+        "#101a33",
+        "#f2f1ea",
+        "#d93b30",
+        "#2f5bd0"
+      ],
+      "materials": [
+        "enamel de medianoche",
+        "ticks de porcelana",
+        "tinta de linea"
+      ],
+      "viewport": "El diagrama de capas a la derecha, con la linea activa encendida y las demas en su tinta apagada.",
+      "case": "La mejor claridad de producto: ordenar capas por linea es literalmente la pila de capas. Pierde en identificacion porque su mundo es de senaletica fisica.",
+      "risk": "Su destino natural es la senaletica de sala, no las redes sociales.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-midnight-transit-diagram-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-midnight-transit-diagram.webp",
+      "comp": ".impeccable/mocks/decision/challenger-wayfinding.webp",
+      "html": ".impeccable/mocks/decision/challenger-wayfinding.html"
+    },
+    {
+      "id": "challenger-metro",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-metro-typographic-tiles",
+      "label": "Metro Tipografico",
+      "verdict": "declined",
+      "lineage": "vallas de metro con baldosas planas y giganticula",
+      "thesis": "El compositor como un tablon de baldosas planas donde el rotulo es la interfaz.",
+      "palette": [
+        "#000000",
+        "#00e5ff",
+        "#ff2d8f",
+        "#ffffff"
+      ],
+      "materials": [
+        "baldosas planas",
+        "negro puro",
+        "sans ligera"
+      ],
+      "case": "Fuse mal: el recorte del titular fuera del lienzo contradice un panel de formato cerrado.",
+      "kept": "El color como material y los estados que inundan su elemento.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles.webp"
+    },
+    {
+      "id": "challenger-cassette",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-cassette-j-card",
+      "label": "La Ficha J de Casete",
+      "verdict": "declined",
+      "lineage": "fichas J escritas a boligrafo de|mixtape",
+      "thesis": "El panel como una ficha escrita a mano con dos caras y duracion por tema.",
+      "palette": [
+        "#ffffff",
+        "#1b3a8f",
+        "#9aa3ad",
+        "#c0392b"
+      ],
+      "materials": [
+        "boligrafo azul",
+        "papel rayado",
+        "rotulo manuscrito"
+      ],
+      "case": "Fuse mal: su publico no usa casetes y la ficha no explica la tarea.",
+      "kept": "Un solo objeto de dos mitades duras y las cifras alineadas a la derecha.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-cassette-j-card-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/vernacular-ephemera-cassette-j-card.webp"
+    },
+    {
+      "id": "challenger-saville",
+      "kind": "challenger",
+      "catalogId": "brand-identity-canon-saville-catalog-sleeve",
+      "label": "La funda de Catalogo",
+      "verdict": "declined",
+      "lineage": "funda de catalogo de grabadora con numero de pieza",
+      "thesis": "Cada capa como una entrada de catalogo: numero, grafico y tiras de color.",
+      "palette": [
+        "#0a0a0a",
+        "#ffffff",
+        "#e63329",
+        "#f2c200"
+      ],
+      "materials": [
+        "negro mate",
+        "trazo de un pelo",
+        "tiras de color"
+      ],
+      "case": "Fuse mal: codificar los nombres de capa estropea la legibilidad de una herramienta.",
+      "kept": "La identidad se ve en las tiras de color antes que en el nombre.",
+      "hero": "https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/brand-identity-canon-saville-catalog-sleeve.webp"
+    },
+    {
+      "id": "challenger-datamatics",
+      "kind": "challenger",
+      "catalogId": "ikeda-datamatics",
+      "label": "Datamatica",
+      "verdict": "declined",
+      "lineage": "campo de datos de arte generativo: barras y senos en blanco y negro",
+      "thesis": "La herramienta como un campo de datos puro, con las cifras como unica tipografia.",
+      "palette": [
+        "#000000",
+        "#ffffff"
+      ],
+      "materials": [
+        "pixel",
+        "monoespaciada tabular",
+        "filete de un pelo"
+      ],
+      "case": "Fuse mal: sin color de estado la herramienta pierde estados y su mundo no es el del publico.",
+      "kept": "La cifra como textura y el filete en lugar de la tarjeta.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/ikeda-datamatics.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "El estandar de la categoria",
+    "thesis": "Lo que toda herramienta de este tipo publica, ejecutado con todo el oficio.",
+    "palette": [
+      "#ffffff",
+      "#111827",
+      "#2563eb"
+    ],
+    "materials": [
+      "rejilla limpia",
+      "tipografia de sistema"
+    ],
+    "viewport": "El esquema que el visitante espera, con el panel al centro y las herramientas alrededor.",
+    "risk": "Indistinguible de la competencia por diseno.",
+    "comp": ".impeccable/mocks/decision/canon.webp",
+    "html": ".impeccable/mocks/decision/canon.html"
+  },
+  "steer": true
+}
