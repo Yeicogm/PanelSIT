@@ -5,6 +5,7 @@ import { LayerList } from './LayerList';
 import { PropertiesPanel } from './PropertiesPanel';
 import { SizePanel } from './SizePanel';
 import type { CanvasSpec, ImageLayer, Layer, TextLayer } from '../model/project';
+import type { ColorKeyControls } from './PropertiesPanel';
 
 export interface SidePanelProps {
   canvas: CanvasSpec;
@@ -15,6 +16,12 @@ export interface SidePanelProps {
   onResize: (width: number, height: number) => void;
   onBackground: (color: string) => void;
   onScaleLayers: () => void;
+  colorKey: ColorKeyControls;
+  onStartPicking: (layerId: string) => void;
+  onCancelPicking: () => void;
+  onToleranceChange: (value: number) => void;
+  onFeatherChange: (value: number) => void;
+  onApplyColorKey: () => void;
   onChangeLayer: (id: string, patch: Partial<TextLayer> | Partial<ImageLayer>, coalesceKey?: string) => void;
   onSelectLayer: (id: string) => void;
   onMoveLayer: (id: string, direction: 'up' | 'down') => void;
@@ -30,6 +37,12 @@ export function SidePanel({
   onResize,
   onBackground,
   onScaleLayers,
+  colorKey,
+  onStartPicking,
+  onCancelPicking,
+  onToleranceChange,
+  onFeatherChange,
+  onApplyColorKey,
   onChangeLayer,
   onSelectLayer,
   onMoveLayer,
@@ -45,7 +58,17 @@ export function SidePanel({
         onScaleLayers={onScaleLayers}
       />
       <Divider />
-      <PropertiesPanel layer={selectedLayer} canvasWidth={canvas.width} onChange={onChangeLayer} />
+      <PropertiesPanel
+        layer={selectedLayer}
+        canvasWidth={canvas.width}
+        colorKey={colorKey}
+        onStartPicking={onStartPicking}
+        onCancelPicking={onCancelPicking}
+        onToleranceChange={onToleranceChange}
+        onFeatherChange={onFeatherChange}
+        onApplyColorKey={onApplyColorKey}
+        onChange={onChangeLayer}
+      />
       <Divider />
       <Stack spacing={1}>
         <LayerList

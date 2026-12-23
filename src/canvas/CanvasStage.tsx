@@ -6,6 +6,7 @@ import { TextNode } from './TextNode';
 import { ImageNode } from './ImageNode';
 import type { CanvasSpec, ImageLayer, Layer as LayerModel, TextLayer } from '../model/project';
 import type { AssetEntry } from '../storage/assets';
+import type { Rgb } from '../model/chroma';
 
 export interface CanvasStageProps {
   canvas: CanvasSpec;
@@ -16,6 +17,8 @@ export interface CanvasStageProps {
   onChange: (id: string, patch: Partial<TextLayer> | Partial<ImageLayer>, coalesceKey?: string) => void;
   containerRef: RefObject<HTMLDivElement | null>;
   stageRef: MutableRefObject<Konva.Stage | null>;
+  pickLayerId?: string | null;
+  onPickColor?: (layerId: string, color: Rgb) => void;
 }
 
 const ROTATION_SNAPS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -28,7 +31,9 @@ export function CanvasStage({
   onSelect,
   onChange,
   containerRef,
-  stageRef
+  stageRef,
+  pickLayerId,
+  onPickColor
 }: CanvasStageProps) {
   const { scale, width, height } = useStageScale(containerRef, canvas.width, canvas.height);
   const nodeRefs = useRef(new Map<string, Konva.Node>());
@@ -59,6 +64,31 @@ export function CanvasStage({
   }, [selectedId, layers, assets]);
 
   const handleStagePointerDown = (event: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+    if (pickLayerId && onPickColor) {
+      const currentStage = stageRef.current;
+      const target = event.target;
+      const pointer = currentStage?.getPointerPosition();
+      const layer = layers.find((item) => item.id === target.id());
+      const asset = layer && layer.type === 'image' ? assets[layer.assetId] : undefined;
+      if (pointer && asset && target.name() === 'image-layer' && target.id() === pickLayerId) {
+        const localX = (pointer.x - target.x()) / target.scaleX();
+        const localY = (pointer.y - target.y()) / target.scaleY();
+        const x = Math.floor(localX * (asset.canvas.width / target.width()));
+        const y = Math.floor(localY * (asset.canvas.height / target.height()));
+        const context = asset.canvas.getContext('2d');
+        if (
+          context &&
+          x >= 0 &&
+          y >= 0 &&
+          x < asset.canvas.width &&
+          y < asset.canvas.height
+        ) {
+          const data = context.getImageData(x, y, 1, 1).data;
+          onPickColor(target.id(), { r: data[0], g: data[1], b: data[2] });
+        }
+      }
+      return;
+    }
     if (event.target === event.target.getStage()) {
       onSelect(null);
     }

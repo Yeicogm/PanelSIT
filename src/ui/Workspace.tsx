@@ -14,6 +14,7 @@ import { loadFonts } from '../fonts';
 import { deserializeProjectFile, serializeProject } from '../model/serialize';
 import { validateProject } from '../model/validation';
 import { useProject, type ProjectActions } from '../state/context';
+import { DEFAULT_FEATHER, DEFAULT_TOLERANCE, type Rgb } from '../model/chroma';
 import { decodeImageBlob, type AssetEntry } from '../storage/assets';
 import { createAutosave, type AutosaveController } from '../storage/autosave';
 import { getAsset, isIndexedDbAvailable, loadProject, pruneAssets } from '../storage/db';
@@ -54,6 +55,10 @@ export function Workspace() {
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [panelOpen, setPanelOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [pickingLayerId, setPickingLayerId] = useState<string | null>(null);
+  const [pickedColor, setPickedColor] = useState<{ layerId: string; color: Rgb } | null>(null);
+  const [tolerance, setTolerance] = useState(DEFAULT_TOLERANCE);
+  const [feather, setFeather] = useState(DEFAULT_FEATHER);
   const [bootDone, setBootDone] = useState(false);
 
   useEffect(() => {
@@ -270,6 +275,14 @@ export function Workspace() {
     return () => window.removeEventListener('paste', onPaste);
   }, [actions]);
 
+  const handleApplyColorKey = useCallback(async () => {
+    if (!selectedLayer || selectedLayer.type !== 'image' || !pickedColor) {
+      return;
+    }
+    await actions.removeBackgroundColor(selectedLayer.id, pickedColor.color, tolerance, feather);
+    setNotice({ severity: 'success', message: 'Color de fondo quitado de la imagen.' });
+  }, [actions, feather, pickedColor, selectedLayer, tolerance]);
+
   const handleAddImages = useCallback(
     async (files: File[]) => {
       const added = await actions.addImages(files);
@@ -380,6 +393,17 @@ export function Workspace() {
       onResize={actions.setCanvasSize}
       onBackground={actions.setBackground}
       onScaleLayers={actions.scaleLayersToCurrentSize}
+      colorKey={{
+        color: pickedColor && pickedColor.layerId === state.selectedId ? pickedColor.color : null,
+        tolerance,
+        feather,
+        picking: pickingLayerId !== null && pickingLayerId === state.selectedId
+      }}
+      onStartPicking={(layerId) => setPickingLayerId(layerId)}
+      onCancelPicking={() => setPickingLayerId(null)}
+      onToleranceChange={setTolerance}
+      onFeatherChange={setFeather}
+      onApplyColorKey={() => void handleApplyColorKey()}
       onChangeLayer={actions.updateLayer}
       onSelectLayer={actions.select}
       onMoveLayer={actions.moveLayer}
@@ -420,7 +444,28 @@ export function Workspace() {
       }}
     >
       {ready ? (
-        <Box
+        <>
+          {pickingLayerId && (
+            <Box
+              sx={{
+                position: 'absolute',
+                top: 12,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                zIndex: 2,
+                bgcolor: 'text.primary',
+                color: 'background.paper',
+                px: 1.5,
+                py: 0.75,
+                fontSize: 12,
+                letterSpacing: '.02em'
+              }}
+              data-testid="pick-color-hint"
+            >
+              Modo pipeta: haz clic en la imagen para elegir el color del fondo
+            </Box>
+          )}
+          <Box
           sx={{
             bgcolor: CARTULINA,
             border: '1px solid',
@@ -479,8 +524,14 @@ export function Workspace() {
             onChange={actions.updateLayer}
             containerRef={containerRef}
             stageRef={stageRef}
+            pickLayerId={pickingLayerId}
+            onPickColor={(layerId, color) => {
+              setPickedColor({ layerId, color });
+              setPickingLayerId(null);
+            }}
           />
-        </Box>
+          </Box>
+        </>
       ) : (
         <Box sx={{ textAlign: 'center' }}>
           <CircularProgress size={28} />

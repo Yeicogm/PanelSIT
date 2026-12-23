@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { AppState } from './projectReducer';
 import type { AssetEntry } from '../storage/assets';
+import type { Rgb } from '../model/chroma';
 import type {
   Align,
   CanvasSpec,
@@ -34,6 +35,12 @@ export interface ProjectActions {
   resetProject(): void;
   loadProject(project: Project, assets: Record<string, AssetEntry>): void;
   composeFromWizard(input: WizardComposition): Promise<void>;
+  removeBackgroundColor(
+    layerId: string,
+    key: Rgb,
+    tolerance: number,
+    feather: number
+  ): Promise<void>;
 }
 
 export interface ProjectContextValue {

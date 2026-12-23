@@ -23,6 +23,7 @@ Al cambiar el tamano, las capas conservan su posicion y su tamano absolutos. El 
 
 - Varios bloques de texto: contenido, fuente, tamano, grosor, alineacion, color, rotacion, posicion y ancho de ajuste de linea.
 - Imagenes propias por selector de archivos, arrastrar y soltar o pegar desde el portapapeles. Se mueven, escalan, rotan, reordenan y borran.
+- **Quitar color de fondo**: eliges con la pipeta un color de la imagen y se vuelve transparente, con tolerancia y suavizado para que el recorte no deje escalones. El original se conserva y el recorte se deshace con Ctrl+Z.
 - Exportacion en PNG, JPG y WebP al tamano exacto del panel.
 - Autoguardado en el navegador (IndexedDB) y archivo de proyecto `.json` autocontenido con las imagenes en base64.
 - Deshacer y rehacer con 50 pasos y atajos de teclado.

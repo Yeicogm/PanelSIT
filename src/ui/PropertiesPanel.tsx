@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
@@ -11,11 +12,26 @@ import { NumberField } from './NumberField';
 import { SheetTitle } from './SheetTitle';
 import { FONTS } from '../fonts';
 import type { Align, FontWeight, ImageLayer, Layer, TextLayer } from '../model/project';
+import { rgbToHex, type Rgb } from '../model/chroma';
+import ColorizeIcon from '@mui/icons-material/Colorize';
 import { ENTITY_INKS } from '../theme';
+
+export interface ColorKeyControls {
+  color: Rgb | null;
+  tolerance: number;
+  feather: number;
+  picking: boolean;
+}
 
 export interface PropertiesPanelProps {
   layer: Layer | null;
   canvasWidth: number;
+  colorKey: ColorKeyControls;
+  onStartPicking: (layerId: string) => void;
+  onCancelPicking: () => void;
+  onToleranceChange: (value: number) => void;
+  onFeatherChange: (value: number) => void;
+  onApplyColorKey: () => void;
   onChange: (id: string, patch: Partial<TextLayer> | Partial<ImageLayer>, coalesceKey?: string) => void;
 }
 
@@ -34,7 +50,17 @@ const toggleSx = {
   }
 };
 
-export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPanelProps) {
+export function PropertiesPanel({
+  layer,
+  canvasWidth,
+  colorKey,
+  onStartPicking,
+  onCancelPicking,
+  onToleranceChange,
+  onFeatherChange,
+  onApplyColorKey,
+  onChange
+}: PropertiesPanelProps) {
   if (!layer) {
     return (
       <Box component="section" aria-label="Propiedades">
@@ -233,6 +259,75 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
           onCommit={(rotation) => onChange(image.id, { rotation })}
         />
       </Stack>
+      <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+        <SheetTitle code={colorKey.color ? rgbToHex(colorKey.color) : undefined}>
+          Quitar color de fondo
+        </SheetTitle>
+        <Stack spacing={1.25}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<ColorizeIcon sx={{ fontSize: 16 }} />}
+              onClick={
+                colorKey.picking ? onCancelPicking : () => onStartPicking(image.id)
+              }
+              data-testid="pick-background-color"
+              sx={{ borderRadius: 0 }}
+            >
+              {colorKey.picking ? 'Cancelar' : 'Elegir color en la imagen'}
+            </Button>
+            {colorKey.color && (
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                <Box
+                  sx={{
+                    width: 20,
+                    height: 20,
+                    bgcolor: rgbToHex(colorKey.color),
+                    border: '1px solid rgba(20,24,28,.35)'
+                  }}
+                />
+                <Typography sx={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}>
+                  {rgbToHex(colorKey.color)}
+                </Typography>
+              </Stack>
+            )}
+          </Stack>
+          {colorKey.picking && (
+            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              Haz clic en la imagen para elegir el color que se volvera transparente.
+            </Typography>
+          )}
+          <Stack direction="row" spacing={2}>
+            <NumberField
+              label="Tolerancia"
+              value={colorKey.tolerance}
+              min={0}
+              max={255}
+              testId="color-key-tolerance"
+              onCommit={onToleranceChange}
+            />
+            <NumberField
+              label="Suavizado"
+              value={colorKey.feather}
+              min={0}
+              max={255}
+              testId="color-key-feather"
+              onCommit={onFeatherChange}
+            />
+          </Stack>
+          <Button
+            size="small"
+            variant="outlined"
+            disabled={!colorKey.color}
+            onClick={onApplyColorKey}
+            data-testid="apply-color-key"
+            sx={{ borderRadius: 0, alignSelf: 'flex-start' }}
+          >
+            Quitar color de fondo
+          </Button>
+        </Stack>
+      </Box>
     </Box>
   );
 }

@@ -19,6 +19,7 @@ import { contrastingTextColor, initialImagePlacement, scaleLayersToCanvas } from
 import { composePanel } from '../model/composition';
 import { browserTextMeasurer } from '../canvas/measure';
 import { createAssetId, decodeImageBlob, isAcceptedImageType, type AssetEntry } from '../storage/assets';
+import { applyColorKey, type Rgb } from '../model/chroma';
 import { deleteAsset, putAsset } from '../storage/db';
 import { appReducer, createInitialState } from './projectReducer';
 import {
@@ -33,10 +34,15 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   const [assets, setAssets] = useState<Record<string, AssetEntry>>({});
   const [previousCanvas, setPreviousCanvas] = useState<CanvasSpec | null>(null);
   const projectRef = useRef<Project>(state.history.present);
+  const assetsRef = useRef<Record<string, AssetEntry>>({});
 
   useEffect(() => {
     projectRef.current = state.history.present;
   }, [state.history.present]);
+
+  useEffect(() => {
+    assetsRef.current = assets;
+  }, [assets]);
 
   const project = state.history.present;
 
@@ -211,6 +217,69 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     setPreviousCanvas(null);
   }, [previousCanvas]);
 
+  const removeBackgroundColor = useCallback(
+    async (layerId: string, key: Rgb, tolerance: number, feather: number): Promise<void> => {
+      const layer = projectRef.current.layers.find((item) => item.id === layerId);
+      if (!layer || layer.type !== 'image') {
+        return;
+      }
+      const asset = assetsRef.current[layer.assetId];
+      const source = asset?.canvas;
+      if (!source) {
+        return;
+      }
+      const context = source.getContext('2d');
+      if (!context) {
+        return;
+      }
+      const imageData = context.getImageData(0, 0, source.width, source.height);
+      const result = applyColorKey(imageData.data, key, { tolerance, feather });
+      if (result.removed === 0) {
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = source.width;
+      canvas.height = source.height;
+      const target = canvas.getContext('2d');
+      if (!target) {
+        return;
+      }
+      target.putImageData(new ImageData(result.data, source.width, source.height), 0, 0);
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((value) => resolve(value), 'image/png');
+      });
+      if (!blob) {
+        return;
+      }
+      const assetId = createAssetId();
+      const entry: AssetEntry = {
+        id: assetId,
+        blob,
+        canvas,
+        name: asset?.name ?? 'imagen',
+        mime: 'image/png'
+      };
+      setAssets((current) => ({ ...current, [assetId]: entry }));
+      await putAsset({
+        id: assetId,
+        blob,
+        name: entry.name,
+        mime: 'image/png',
+        createdAt: Date.now()
+      });
+      dispatch({
+        type: 'apply',
+        updater: (current) => ({
+          ...current,
+          layers: current.layers.map((item) =>
+            item.id === layerId ? ({ ...item, assetId } as ImageLayer) : item
+          )
+        })
+      });
+    },
+    []
+  );
+
   const undo = useCallback(() => dispatch({ type: 'undo' }), []);
   const redo = useCallback(() => dispatch({ type: 'redo' }), []);
   const select = useCallback((id: string | null) => dispatch({ type: 'select', id }), []);
@@ -336,7 +405,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       select,
       resetProject,
       loadProject,
-      composeFromWizard
+      composeFromWizard,
+      removeBackgroundColor
     }),
     [
       addText,
@@ -352,7 +422,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       select,
       resetProject,
       loadProject,
-      composeFromWizard
+      composeFromWizard,
+      removeBackgroundColor
     ]
   );
 

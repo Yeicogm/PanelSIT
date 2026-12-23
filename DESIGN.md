@@ -125,6 +125,7 @@ Rectos. La hoja es una hoja, no una tarjeta: radio 0 en hojas y chips, 2px en ca
 - **Muestra de color**: cuadrado de 24x24 con borde de tinta al 35%, el color activo se levanta 3 px con sombra suave. Es el unico momento animado: 180 ms con `cubic-bezier(.2,.8,.3,1)`.
 - **Campo de cifra**: sin caja, solo filete inferior; al enfocar el filete pasa a teal.
 - **Fila de capa**: tira de tres muestras de color a la izquierda y el nombre; solo la capa activa decodifica su nombre a tinta completa.
+- **Pipeta de color**: boton con icono de color; al activarse, el lienzo muestra el aviso "Modo pipeta" y el siguiente clic sobre la imagen elige el color que se volvera transparente.
 - **Preset de tamano**: rectangulo con filete; el activo, tinta sólida con texto de cartulina.
 
 ## Do's and Don'ts

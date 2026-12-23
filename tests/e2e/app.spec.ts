@@ -196,6 +196,49 @@ test.describe('Panel SIT', () => {
     expect(canvasHeight).toBeGreaterThan(0);
   });
 
+  test('quita el color de fondo de una imagen eligiendolo en el lienzo', async ({ page }) => {
+    await setHex(page, 'background-text', '#ff0000');
+    await page.locator('[data-testid="image-input"]').setInputFiles(FIXTURE);
+    await expect(page.getByTestId('layer-row')).toHaveCount(1);
+
+    await page.locator('[data-testid^="layer-item-"]').first().click();
+    await expect(page.getByTestId('pick-background-color')).toBeVisible();
+
+    const imageX = Number(await page.getByTestId('layer-x').inputValue());
+    const imageY = Number(await page.getByTestId('layer-y').inputValue());
+    const canvasWidth = Number(await page.getByTestId('canvas-width').inputValue());
+    const geometry = await stageGeometry(page);
+    const scale = geometry.width / canvasWidth;
+
+    await page.getByTestId('pick-background-color').click();
+    await expect(page.getByTestId('pick-color-hint')).toBeVisible();
+
+    await page.mouse.click(geometry.left + (imageX + 12) * scale, geometry.top + (imageY + 12) * scale);
+
+    await expect(page.getByTestId('apply-color-key')).toBeEnabled();
+    await page.getByTestId('apply-color-key').click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByTestId('export').click();
+    await page.getByTestId('export-png').click();
+    const download = await downloadPromise;
+    const image = decodePng(readFileSync((await download.path()) as string));
+
+    expect(image.width).toBe(512);
+    expect(image.height).toBe(384);
+
+    // El fondo de la imagen se vuelve transparente y asoma el rojo del panel.
+    const corner = pixelAt(image, Math.round(imageX + 12), Math.round(imageY + 12));
+    expect(corner[0]).toBeGreaterThan(240);
+    expect(corner[1]).toBeLessThan(15);
+    expect(corner[2]).toBeLessThan(15);
+
+    const centre = pixelAt(image, 256, 192);
+    expect(centre[0]).toBeGreaterThan(20);
+    expect(centre[0]).toBeLessThan(60);
+    expect(centre[3]).toBe(255);
+  });
+
   test('exporta un PNG del tamano exacto del lienzo', async ({ page }) => {
     await setHex(page, 'background-text', '#ff0000');
     await page.getByTestId('add-text').click();

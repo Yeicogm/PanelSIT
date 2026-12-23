@@ -13,6 +13,8 @@ export interface ImageNodeProps {
 export function ImageNode({ layer, image, onSelect, onChange, registerRef }: ImageNodeProps) {
   return (
     <Image
+      id={layer.id}
+      name="image-layer"
       ref={(node) => registerRef(layer.id, node)}
       x={layer.x}
       y={layer.y}
