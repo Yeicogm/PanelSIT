@@ -118,6 +118,20 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
             testId="text-color"
             onChange={(fill) => onChange(text.id, { fill })}
           />
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <NumberField
+              label="X"
+              value={text.x}
+              testId="layer-x"
+              onCommit={(x) => onChange(text.id, { x })}
+            />
+            <NumberField
+              label="Y"
+              value={text.y}
+              testId="layer-y"
+              onCommit={(y) => onChange(text.id, { y })}
+            />
+          </Stack>
           <NumberField
             label="Rotacion"
             value={text.rotation}
@@ -164,6 +178,20 @@ export function PropertiesPanel({ layer, canvasWidth, onChange }: PropertiesPane
                 width: Math.max(1, Math.round((height * image.width) / image.height))
               })
             }
+          />
+        </Stack>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <NumberField
+            label="X"
+            value={image.x}
+            testId="layer-x"
+            onCommit={(x) => onChange(image.id, { x })}
+          />
+          <NumberField
+            label="Y"
+            value={image.y}
+            testId="layer-y"
+            onCommit={(y) => onChange(image.id, { y })}
           />
         </Stack>
         <NumberField

@@ -30,6 +30,7 @@ export function LayerList({ layers, selectedId, onSelect, onMove, onDelete }: La
           <ListItem
             key={layer.id}
             disablePadding
+            data-testid="layer-row"
             secondaryAction={
               <Stack direction="row" spacing={0}>
                 <Tooltip title="Subir">
