@@ -13,7 +13,7 @@ import { buildExportFileName, exportStageToBlob, type ExportFormat } from '../ca
 import { loadFonts } from '../fonts';
 import { deserializeProjectFile, serializeProject } from '../model/serialize';
 import { validateProject } from '../model/validation';
-import { useProject } from '../state/context';
+import { useProject, type ProjectActions } from '../state/context';
 import { decodeImageBlob, type AssetEntry } from '../storage/assets';
 import { createAutosave, type AutosaveController } from '../storage/autosave';
 import { getAsset, isIndexedDbAvailable, loadProject, pruneAssets } from '../storage/db';
@@ -38,6 +38,7 @@ const ARROW_STEPS: Record<string, [number, number]> = {
 };
 
 export function Workspace() {
+  const restoreRef = useRef<ProjectActions['loadProject'] | null>(null);
   const { project, selectedLayer, assets, actions, state, previousCanvas } = useProject();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -46,12 +47,14 @@ export function Workspace() {
   const projectRef = useRef(project);
   const assetIdsRef = useRef<string[]>([]);
   const autosaveRef = useRef<AutosaveController | null>(null);
+  const touchedRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [exporting, setExporting] = useState(false);
   const [autosaveStatus, setAutosaveStatus] = useState<AutosaveStatus>('idle');
   const [panelOpen, setPanelOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [bootDone, setBootDone] = useState(false);
 
   useEffect(() => {
     projectRef.current = project;
@@ -62,6 +65,18 @@ export function Workspace() {
       .filter((layer) => layer.type === 'image')
       .map((layer) => layer.assetId);
   }, [project.layers]);
+
+  useEffect(() => {
+    restoreRef.current = actions.loadProject;
+  }, [actions.loadProject]);
+
+  useEffect(() => {
+    const markTouched = () => {
+      touchedRef.current = true;
+    };
+    window.addEventListener('pointerdown', markTouched, true);
+    return () => window.removeEventListener('pointerdown', markTouched, true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +94,10 @@ export function Workspace() {
           severity: 'warning',
           message: 'Este navegador no permite guardar el proyecto automaticamente.'
         });
-        setWizardOpen(true);
+        if (!touchedRef.current) {
+          setWizardOpen(true);
+        }
+        setBootDone(true);
         return;
       }
 
@@ -89,7 +107,10 @@ export function Workspace() {
           return;
         }
         if (!stored) {
-          setWizardOpen(true);
+          if (!touchedRef.current) {
+            setWizardOpen(true);
+          }
+          setBootDone(true);
           return;
         }
         const validation = validateProject(stored);
@@ -98,6 +119,7 @@ export function Workspace() {
             severity: 'warning',
             message: 'El proyecto guardado no era valido y se ha descartado.'
           });
+          setBootDone(true);
           return;
         }
         const entries: Record<string, AssetEntry> = {};
@@ -126,7 +148,7 @@ export function Workspace() {
         if (cancelled) {
           return;
         }
-        actions.loadProject(stored, entries);
+        restoreRef.current?.(stored, entries);
         if (missing > 0) {
           setNotice({
             severity: 'warning',
@@ -139,7 +161,11 @@ export function Workspace() {
         void pruneAssets(ids).catch(() => undefined);
       } catch {
         setNotice({ severity: 'error', message: 'No se pudo restaurar el proyecto guardado.' });
-        setWizardOpen(true);
+        if (!touchedRef.current) {
+          setWizardOpen(true);
+        }
+      } finally {
+        setBootDone(true);
       }
     };
 
@@ -147,7 +173,7 @@ export function Workspace() {
     return () => {
       cancelled = true;
     };
-  }, [actions]);
+  }, []);
 
   useEffect(() => {
     const controller = createAutosave({
@@ -162,11 +188,11 @@ export function Workspace() {
   }, []);
 
   useEffect(() => {
-    if (!ready) {
+    if (!ready || !bootDone) {
       return;
     }
     autosaveRef.current?.schedule();
-  }, [project, ready]);
+  }, [project, ready, bootDone]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {

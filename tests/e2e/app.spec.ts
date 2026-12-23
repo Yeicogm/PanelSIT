@@ -125,6 +125,20 @@ test.describe('Panel SIT', () => {
     expect(pixel[2]).toBeLessThan(15);
   });
 
+  test('el tamano del panel se mantiene tras cambiarlo', async ({ page }) => {
+    await page.getByTestId('preset-panel-hd').click();
+    await expect(page.getByTestId('canvas-width')).toHaveValue('1024');
+    await expect(page.getByTestId('canvas-height')).toHaveValue('768');
+
+    await page.waitForTimeout(1200);
+    await expect(page.getByTestId('canvas-width')).toHaveValue('1024');
+
+    await page.reload();
+    await dismissWizard(page);
+    await expect(page.getByTestId('canvas-width')).toHaveValue('1024');
+    await expect(page.getByTestId('canvas-height')).toHaveValue('768');
+  });
+
   test('cambia el tamano del lienzo', async ({ page }) => {
     await page.getByTestId('canvas-width').fill('800');
     await page.getByTestId('canvas-width').press('Enter');
