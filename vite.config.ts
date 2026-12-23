@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: '/text-to-img/',
+  base: '/panel-sit/',
   plugins: [
     react(),
     VitePWA({
@@ -11,9 +11,9 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'TextToImg',
-        short_name: 'TextToImg',
-        description: 'Compositor web offline de texto e imagenes',
+        name: 'Panel SIT',
+        short_name: 'PanelSIT',
+        description: 'Creador de paneles offline con texto e imagenes',
         theme_color: '#111827',
         background_color: '#111827',
         display: 'standalone',

@@ -36,7 +36,7 @@ describe('serializacion de proyectos', () => {
     const project = projectWithImage('asset-1');
 
     const file = await serializeProject(project, assets);
-    expect(file.format).toBe('text-to-img');
+    expect(file.format).toBe('panel-sit');
     expect(Object.keys(file.assets)).toEqual(['asset-1']);
 
     const json = JSON.stringify(file);
@@ -67,7 +67,7 @@ describe('serializacion de proyectos', () => {
 
   it('rechaza una version desconocida', async () => {
     const json = JSON.stringify({
-      format: 'text-to-img',
+      format: 'panel-sit',
       version: 99,
       canvas: { width: 10, height: 10, background: '#000000' },
       layers: [],
@@ -78,7 +78,7 @@ describe('serializacion de proyectos', () => {
 
   it('valida un archivo de proyecto bien formado', () => {
     const result = validateProjectFile({
-      format: 'text-to-img',
+      format: 'panel-sit',
       version: 1,
       canvas: { width: 100, height: 100, background: '#ffffff' },
       layers: [],
@@ -89,7 +89,7 @@ describe('serializacion de proyectos', () => {
 
   it('valida un proyecto con capas validas', () => {
     const result = validateProjectFile({
-      format: 'text-to-img',
+      format: 'panel-sit',
       version: 1,
       canvas: { width: 100, height: 100, background: '#ffffff' },
       layers: [
@@ -115,7 +115,7 @@ describe('serializacion de proyectos', () => {
 
   it('detecta una capa con datos invalidos', () => {
     const result = validateProjectFile({
-      format: 'text-to-img',
+      format: 'panel-sit',
       version: 1,
       canvas: { width: 100, height: 100, background: '#ffffff' },
       layers: [{ id: 'a', type: 'text', x: 'x', y: 0, rotation: 0 }],

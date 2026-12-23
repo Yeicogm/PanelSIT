@@ -1,18 +1,33 @@
-# TextToImg
+# Panel SIT
 
-Compositor web de texto e imagenes que funciona por completo en el navegador: sin servidor, sin cuentas y sin IA. Escribes un texto, eliges colores, defines el tamano, anades tus imagenes y mueves cada elemento hasta componer la imagen final, que se descarga como archivo.
+Creador de paneles que funciona por completo en el navegador: sin servidor, sin cuentas y sin IA. Escribes un texto, eliges colores, defines el tamano del panel, anades tus imagenes y mueves cada elemento hasta componer el panel final, que se descarga como archivo.
 
-Publicada en <https://yeicogm.github.io/text-to-img/>.
+Publicada en <https://yeicogm.github.io/PanelSIT/>.
+
+## El panel
+
+El tamano por defecto es **PANEL 512x384** (4:3). Desde el panel lateral puedes elegir otro tamano con los presets o escribir ancho y alto a mano, entre 16 y 4096 px por lado.
+
+| Preset | Medidas |
+| --- | --- |
+| **PANEL 512x384** (por defecto) | 512 x 384 |
+| PANEL HD 1024x768 | 1024 x 768 |
+| PANEL 16:9 1280x720 | 1280 x 720 |
+| PANEL vertical 384x512 | 384 x 512 |
+| PANEL 1920x1080 | 1920 x 1080 |
+| BANNER 1500x500 | 1500 x 500 |
+
+Al cambiar el tamano, las capas conservan su posicion y su tamano absolutos. El boton **Escalar capas al nuevo tamano** aplica la escala proporcional y reubica los centros.
 
 ## Que hace
 
-- Varios bloques de texto: contenido, fuente, tamano, grosor, alineacion, color, rotacion y ancho de ajuste de linea.
-- Lienzo de 16 a 4096 px por lado, con presets de web y banners y tamano libre.
+- Varios bloques de texto: contenido, fuente, tamano, grosor, alineacion, color, rotacion, posicion y ancho de ajuste de linea.
 - Imagenes propias por selector de archivos, arrastrar y soltar o pegar desde el portapapeles. Se mueven, escalan, rotan, reordenan y borran.
-- Exportacion en PNG, JPG y WebP al tamano exacto del lienzo.
-- Autoguardado en el navegador (IndexedDB) y archivo de proyecto `.json` autocontenido.
+- Exportacion en PNG, JPG y WebP al tamano exacto del panel.
+- Autoguardado en el navegador (IndexedDB) y archivo de proyecto `.json` autocontenido con las imagenes en base64.
 - Deshacer y rehacer con 50 pasos y atajos de teclado.
 - PWA instalable: tras la primera visita sigue funcionando sin conexion, fuentes incluidas.
+- Interfaz en espanol, tema claro u oscuro segun el sistema y panel inferior desplegable en movil.
 
 ## Stack
 
@@ -24,6 +39,7 @@ React 19, TypeScript, Vite 8, MUI 9, Konva y react-konva para el lienzo, `idb` p
 npm install
 npm run dev        # servidor de desarrollo
 npm run lint       # ESLint
+npm run typecheck  # comprobacion de tipos
 npm run test:run   # tests unitarios (Vitest)
 npm run test:e2e   # tests E2E (Playwright, necesita npx playwright install chromium)
 npm run build      # build de produccion en dist/
@@ -40,6 +56,10 @@ src/
   canvas/     Stage de Konva, nodos de texto e imagen y exportacion
   ui/         barra de herramientas, panel lateral y listas
   state/      reducer del proyecto y contexto de React
+  fonts.ts    las 8 familias OFL autohospedadas
+public/
+  icons/      iconos PWA (192, 512, maskable y apple-touch-icon)
+scripts/      generacion de iconos y de la fixture de pruebas
 tests/
   unit/       tests unitarios (Vitest)
   e2e/        tests end to end (Playwright)
@@ -49,7 +69,7 @@ tests/
 
 Cada push a `main` dispara `.github/workflows/deploy.yml`: instala dependencias, pasa el linter y los tests unitarios, compila y publica `dist/` en GitHub Pages.
 
-El `base` de Vite es `/text-to-img/`, asi que si se renombra el repositorio hay que actualizar `base` en `vite.config.ts` y el manifiesto de la PWA.
+El `base` de Vite es `/PanelSIT/`, asi que si se renombra el repositorio hay que actualizar `base` en `vite.config.ts`, el `baseURL` de `playwright.config.ts` y el manifiesto de la PWA.
 
 ## Privacidad
 

@@ -1,7 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { Project } from '../model/project';
 
-export const DB_NAME = 'text-to-img';
+export const DB_NAME = 'panel-sit';
 export const DB_VERSION = 1;
 export const PROJECT_KEY = 'current';
 

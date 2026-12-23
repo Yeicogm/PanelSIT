@@ -8,12 +8,12 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173/text-to-img/',
+    baseURL: 'http://127.0.0.1:4173/panel-sit/',
     viewport: { width: 1400, height: 900 }
   },
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173/text-to-img/',
+    url: 'http://127.0.0.1:4173/panel-sit/',
     reuseExistingServer: !process.env.CI,
     timeout: 300_000
   },

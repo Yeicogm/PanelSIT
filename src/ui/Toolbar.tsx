@@ -73,7 +73,7 @@ export function Toolbar({
           </IconButton>
         )}
         <Typography variant="h6" sx={{ mr: 1, fontSize: 18, fontWeight: 700 }}>
-          TextToImg
+          Panel SIT
         </Typography>
         <Stack direction="row" spacing={0.5} sx={{ flexGrow: 1, overflowX: 'auto' }}>
           <Button size="small" startIcon={<TextFieldsIcon />} onClick={onAddText} data-testid="add-text">

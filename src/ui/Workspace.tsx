@@ -287,7 +287,7 @@ export function Workspace() {
       }
       const file = await serializeProject(project, blobs);
       const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, 'text-to-img-proyecto.json');
+      downloadBlob(blob, 'panel-sit-proyecto.json');
       setNotice({ severity: 'success', message: 'Proyecto exportado.' });
     } catch (error) {
       setNotice({

@@ -42,7 +42,9 @@ export interface Project {
   layers: Layer[];
 }
 
-export const DEFAULT_TEXT_WIDTH = 800;
+export const DEFAULT_PANEL_WIDTH = 512;
+export const DEFAULT_PANEL_HEIGHT = 384;
+export const DEFAULT_TEXT_WIDTH = 400;
 export const DEFAULT_FONT_SIZE = 64;
 export const DEFAULT_FONT_FAMILY = 'Inter';
 
@@ -56,7 +58,7 @@ export function nextLayerId(): string {
 export function createEmptyProject(): Project {
   return {
     version: PROJECT_VERSION,
-    canvas: { width: 1920, height: 1080, background: '#ffffff' },
+    canvas: { width: DEFAULT_PANEL_WIDTH, height: DEFAULT_PANEL_HEIGHT, background: '#ffffff' },
     layers: []
   };
 }

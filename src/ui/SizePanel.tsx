@@ -33,9 +33,9 @@ export function SizePanel({
   const large = isLargeCanvas(canvas.width, canvas.height);
 
   return (
-    <Box component="section" aria-label="Lienzo">
+    <Box component="section" aria-label="Panel">
       <Typography variant="subtitle2" sx={{ mb: 1 }}>
-        Lienzo
+        Tamano del panel
       </Typography>
       <Stack spacing={1.5}>
         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>

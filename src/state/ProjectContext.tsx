@@ -5,6 +5,7 @@ import {
   createImageLayer,
   createTextLayer,
   nextLayerId,
+  DEFAULT_TEXT_WIDTH,
   type CanvasSpec,
   type ImageLayer,
   type Layer,
@@ -38,8 +39,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
           id,
           x: Math.round(current.canvas.width / 2 - 100),
           y: Math.round(current.canvas.height / 2 - 32),
-          width: Math.max(120, Math.min(800, current.canvas.width - 40)),
-          fontSize: Math.max(12, Math.round(current.canvas.height / 16)),
+          width: Math.max(80, Math.min(DEFAULT_TEXT_WIDTH, current.canvas.width - 40)),
+          fontSize: Math.max(16, Math.round(current.canvas.height / 8)),
           fill: contrastingTextColor(current.canvas.background)
         });
         return { ...current, layers: [...current.layers, layer] };

@@ -5,13 +5,20 @@ export interface SizePreset {
   height: number;
 }
 
+export const PANEL_PRESET: SizePreset = {
+  id: 'panel-512',
+  label: 'PANEL 512x384',
+  width: 512,
+  height: 384
+};
+
 export const SIZE_PRESETS: SizePreset[] = [
-  { id: 'web-1920', label: 'Web 1920x1080', width: 1920, height: 1080 },
-  { id: 'hd-1280', label: 'HD 1280x720', width: 1280, height: 720 },
-  { id: 'og-1200', label: 'OG 1200x628', width: 1200, height: 628 },
-  { id: 'square-1080', label: 'Cuadrado 1080x1080', width: 1080, height: 1080 },
-  { id: 'story-1080', label: 'Historia 1080x1920', width: 1080, height: 1920 },
-  { id: 'banner-1500', label: 'Banner 1500x500', width: 1500, height: 500 }
+  PANEL_PRESET,
+  { id: 'panel-hd', label: 'PANEL HD 1024x768', width: 1024, height: 768 },
+  { id: 'panel-16-9', label: 'PANEL 16:9 1280x720', width: 1280, height: 720 },
+  { id: 'panel-vertical', label: 'PANEL vertical 384x512', width: 384, height: 512 },
+  { id: 'panel-1920', label: 'PANEL 1920x1080', width: 1920, height: 1080 },
+  { id: 'banner-1500', label: 'BANNER 1500x500', width: 1500, height: 500 }
 ];
 
 export const MIN_CANVAS_SIZE = 16;

@@ -44,9 +44,6 @@ function encodePng(width, height, pixels) {
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8;
   ihdr[9] = 6;
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
@@ -67,7 +64,6 @@ function drawIcon(size, glyphScale) {
     px[i] = color[0]; px[i + 1] = color[1]; px[i + 2] = color[2]; px[i + 3] = color[3];
   };
 
-  const radius = Math.round(size * 0.22);
   const inRoundRect = (x, y, x0, y0, x1, y1, r) => {
     if (x < x0 || x > x1 || y < y0 || y > y1) return false;
     const cx = Math.min(Math.max(x, x0 + r), x1 - r);
@@ -77,6 +73,7 @@ function drawIcon(size, glyphScale) {
     return dx * dx + dy * dy <= r * r;
   };
 
+  const radius = Math.round(size * 0.22);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       if (inRoundRect(x, y, 0, 0, size - 1, size - 1, radius)) set(x, y, bg);
@@ -86,24 +83,24 @@ function drawIcon(size, glyphScale) {
   const unit = size * glyphScale;
   const off = (size - unit) / 2;
   const at = (v) => off + v * unit;
-  const barTop = at(0.18);
-  const barBottom = at(0.34);
-  const stemLeft = at(0.43);
-  const stemRight = at(0.57);
-  const stemBottom = at(0.72);
-  const lineTop = at(0.80);
-  const lineBottom = at(0.88);
 
-  for (let y = Math.floor(barTop); y <= Math.ceil(barBottom); y++) {
-    for (let x = Math.floor(at(0.16)); x <= Math.ceil(at(0.84)); x++) set(x, y, white);
-  }
-  for (let y = Math.floor(barTop); y <= Math.ceil(stemBottom); y++) {
-    for (let x = Math.floor(stemLeft); x <= Math.ceil(stemRight); x++) set(x, y, white);
-  }
+  const rect = (x0, y0, x1, y1, color) => {
+    for (let y = Math.floor(at(y0)); y <= Math.ceil(at(y1)); y++) {
+      for (let x = Math.floor(at(x0)); x <= Math.ceil(at(x1)); x++) set(x, y, color);
+    }
+  };
+
+  // Letra P
+  rect(0.36, 0.16, 0.48, 0.84, white);
+  rect(0.36, 0.16, 0.70, 0.29, white);
+  rect(0.58, 0.16, 0.70, 0.53, white);
+  rect(0.36, 0.40, 0.70, 0.53, white);
+
+  // Linea de acento
   const lineRadius = Math.max(1, Math.round(unit * 0.04));
-  for (let y = Math.floor(lineTop); y <= Math.ceil(lineBottom); y++) {
-    for (let x = Math.floor(at(0.22)); x <= Math.ceil(at(0.78)); x++) {
-      if (inRoundRect(x, y, at(0.22), lineTop, at(0.78), lineBottom, lineRadius)) set(x, y, accent);
+  for (let y = Math.floor(at(0.88)); y <= Math.ceil(at(0.94)); y++) {
+    for (let x = Math.floor(at(0.36)); x <= Math.ceil(at(0.70)); x++) {
+      if (inRoundRect(x, y, at(0.36), at(0.88), at(0.70), at(0.94), lineRadius)) set(x, y, accent);
     }
   }
 

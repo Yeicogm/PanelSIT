@@ -119,7 +119,7 @@ export function validateProjectFile(value: unknown): ValidationResult {
   if (!isRecord(value)) {
     return { ok: false, error: 'El archivo no es valido' };
   }
-  if (value.format !== 'text-to-img') {
+  if (value.format !== 'panel-sit') {
     return { ok: false, error: 'El archivo no es un proyecto de TextToImg' };
   }
   if (value.version !== 1) {

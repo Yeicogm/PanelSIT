@@ -1,7 +1,7 @@
 import type { CanvasSpec, Layer, Project } from './project';
 import { validateProjectFile } from './validation';
 
-export const PROJECT_FORMAT = 'text-to-img';
+export const PROJECT_FORMAT = 'panel-sit';
 
 export interface ProjectAssetFile {
   name: string;

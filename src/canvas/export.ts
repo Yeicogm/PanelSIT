@@ -33,7 +33,7 @@ export function buildExportFileName(
     '-' +
     pad(date.getHours()) +
     pad(date.getMinutes());
-  return 'text-to-img-' + width + 'x' + height + '-' + stamp + '.' + EXPORT_EXTENSION[format];
+  return 'panel-sit-' + width + 'x' + height + '-' + stamp + '.' + EXPORT_EXTENSION[format];
 }
 
 function snapshotToCanvas(stage: Konva.Stage, canvas: CanvasSpec): HTMLCanvasElement {

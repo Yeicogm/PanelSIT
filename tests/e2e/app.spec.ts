@@ -46,7 +46,7 @@ test.describe('TextToImg', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('add-text')).toBeVisible();
-    await expect(page.getByTestId('canvas-width')).toHaveValue('1920');
+    await expect(page.getByTestId('canvas-width')).toHaveValue('512');
   });
 
   test('anade texto y cambia los colores del texto y del fondo', async ({ page }) => {
@@ -135,8 +135,8 @@ test.describe('TextToImg', () => {
     expect(file).toBeTruthy();
 
     const image = decodePng(readFileSync(file as string));
-    expect(image.width).toBe(1920);
-    expect(image.height).toBe(1080);
+    expect(image.width).toBe(512);
+    expect(image.height).toBe(384);
     expect(pixelAt(image, 4, 4)).toEqual([255, 0, 0, 255]);
     expect(containsColor(image, [0, 0, 255])).toBe(true);
   });
@@ -187,8 +187,8 @@ test.describe('TextToImg', () => {
     const download = await downloadPromise;
     const file = await download.path();
     const image = decodePng(readFileSync(file as string));
-    expect(image.width).toBe(1920);
-    expect(image.height).toBe(1080);
+    expect(image.width).toBe(512);
+    expect(image.height).toBe(384);
 
     await context.setOffline(false);
   });
