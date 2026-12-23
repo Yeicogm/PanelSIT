@@ -28,6 +28,7 @@ npm run test:run   # tests unitarios (Vitest)
 npm run test:e2e   # tests E2E (Playwright, necesita npx playwright install chromium)
 npm run build      # build de produccion en dist/
 npm run preview    # sirve dist/ con el mismo base que produccion
+node scripts/smoke-live.mjs   # comprueba la web ya publicada (descarga un PNG y verifica sus medidas)
 ```
 
 ## Estructura

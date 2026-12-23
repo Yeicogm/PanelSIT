@@ -26,6 +26,8 @@ interface Notice {
   message: string;
 }
 
+export const MAX_PROJECT_FILE_BYTES = 50 * 1024 * 1024;
+
 const ARROW_STEPS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -297,6 +299,13 @@ export function Workspace() {
 
   const handleOpenProject = useCallback(
     async (file: File) => {
+      if (file.size > MAX_PROJECT_FILE_BYTES) {
+        setNotice({
+          severity: 'warning',
+          message: 'El archivo supera los 50 MB y no se puede abrir.'
+        });
+        return;
+      }
       try {
         const text = await file.text();
         const result = await deserializeProjectFile(text);
