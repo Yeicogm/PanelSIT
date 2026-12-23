@@ -11,6 +11,13 @@ page.on('console', (message) => {
 });
 
 await page.goto('https://yeicogm.github.io/PanelSIT/', { waitUntil: 'networkidle' });
+const skip = page.getByTestId('wizard-skip');
+if (await skip.isVisible().catch(() => false)) {
+  await skip.click();
+} else {
+  await page.keyboard.press('Escape');
+}
+await page.waitForTimeout(300);
 await page.getByTestId('add-text').click();
 await page.getByTestId('background-text').fill('#ff0000');
 await page.getByTestId('background-text').press('Enter');
