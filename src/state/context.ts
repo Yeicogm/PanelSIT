@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { AppState } from './projectReducer';
 import type { AssetEntry } from '../storage/assets';
 import type { Rgb } from '../model/chroma';
+import type { ImagePlacement } from '../model/composition';
 import type {
   Align,
   CanvasSpec,
@@ -18,6 +19,7 @@ export interface WizardComposition {
   fontWeight: FontWeight;
   align: Align;
   imageFile: File | null;
+  imagePlacement: ImagePlacement;
 }
 
 export interface ProjectActions {

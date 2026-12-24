@@ -322,7 +322,8 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
         align: input.align,
         image: asset
           ? { naturalWidth: asset.canvas.width, naturalHeight: asset.canvas.height }
-          : null
+          : null,
+        imagePlacement: input.imagePlacement
       },
       browserTextMeasurer
     );

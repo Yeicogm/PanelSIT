@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test';
+import { dismissWizard } from './helpers/app';
+
+const MOBILE_WIDTH = 390;
+
+test.describe('Panel SIT en movil', () => {
+  test.use({ viewport: { width: MOBILE_WIDTH, height: 664 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await dismissWizard(page);
+  });
+
+  test('la barra superior muestra todas las acciones principales dentro de la pantalla', async ({ page }) => {
+    const ids = ['add-text', 'add-image', 'undo', 'redo', 'toolbar-more', 'export'];
+
+    for (const id of ids) {
+      const control = page.getByTestId(id);
+      await expect(control).toBeVisible();
+      const box = (await control.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(MOBILE_WIDTH);
+    }
+  });
+
+  test('el menu Mas agrupa las acciones de proyecto', async ({ page }) => {
+    await page.getByTestId('toolbar-more').click();
+
+    await expect(page.getByTestId('new-project')).toBeVisible();
+    await expect(page.getByTestId('open-project')).toBeVisible();
+    await expect(page.getByTestId('save-project')).toBeVisible();
+  });
+
+  test('anade texto y abre el panel lateral desde la barra compacta', async ({ page }) => {
+    await page.getByTestId('add-text').click();
+    await page.getByLabel('Mostrar panel').click();
+
+    await expect(page.getByTestId('layer-row')).toHaveCount(1);
+  });
+});

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { containsColor, decodePng, pixelAt } from './helpers/png';
+import { dismissWizard } from './helpers/app';
 
 const FIXTURE = 'tests/e2e/fixtures/sample.png';
 
@@ -42,23 +43,6 @@ async function setHex(page: Page, testId: string, value: string): Promise<void> 
   await field.press('Enter');
 }
 
-async function dismissWizard(page: Page): Promise<void> {
-  const wizard = page.getByTestId('wizard');
-  await page
-    .locator('.konvajs-content canvas')
-    .first()
-    .waitFor({ state: 'attached', timeout: 15000 });
-  const appeared = await wizard
-    .waitFor({ state: 'attached', timeout: 3000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!appeared) {
-    return;
-  }
-  await page.getByTestId('wizard-skip').click();
-  await wizard.waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined);
-}
-
 test.describe('Panel SIT', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -93,6 +77,8 @@ test.describe('Panel SIT', () => {
     await page.getByTestId('wizard-image-yes').click();
     await page.locator('[data-testid="wizard-image-input"]').setInputFiles(FIXTURE);
     await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-placement-left').click();
+    await page.getByTestId('wizard-next').click();
     await page.getByTestId('wizard-create').click();
 
     await expect(page.getByTestId('wizard')).toHaveCount(0);
@@ -107,6 +93,60 @@ test.describe('Panel SIT', () => {
     expect(imageX).toBeLessThan(textX);
     expect(imageX).toBeLessThan(60);
     expect(textX).toBeGreaterThan(200);
+  });
+
+  test('el asistente ofrece un paso para elegir donde se coloca la imagen', async ({ page }) => {
+    await page.getByTestId('open-assistant').click();
+    await page.getByTestId('wizard-text').fill('SIT 2026');
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-image-yes').click();
+    await page.locator('[data-testid="wizard-image-input"]').setInputFiles(FIXTURE);
+
+    // El paso de colocacion solo aparece cuando hay imagen.
+    await page.getByTestId('wizard-next').click();
+    await expect(page.getByTestId('wizard-placement')).toBeVisible();
+
+    await page.getByTestId('wizard-placement-top').click();
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-create').click();
+
+    await expect(page.getByTestId('wizard')).toHaveCount(0);
+    await expect(page.getByTestId('layer-row')).toHaveCount(2);
+
+    const items = page.locator('[data-testid^="layer-item-"]');
+    await items.nth(0).click();
+    const textY = Number(await page.getByTestId('layer-y').inputValue());
+    await items.nth(1).click();
+    const imageY = Number(await page.getByTestId('layer-y').inputValue());
+
+    expect(imageY).toBeLessThan(textY);
+  });
+
+  test('el asistente puede usar el escudo de Marbella y colocarlo a la derecha', async ({ page }) => {
+    await page.getByTestId('open-assistant').click();
+    await page.getByTestId('wizard-text').fill('SIT 2026');
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-image-yes').click();
+    await page.getByTestId('wizard-image-escudo').click();
+    await expect(page.getByText('escudo-marbella.png')).toBeVisible();
+
+    await page.getByTestId('wizard-next').click();
+    await expect(page.getByTestId('wizard-placement')).toBeVisible();
+    await page.getByTestId('wizard-placement-right').click();
+    await page.getByTestId('wizard-next').click();
+    await page.getByTestId('wizard-create').click();
+
+    await expect(page.getByTestId('wizard')).toHaveCount(0);
+    await expect(page.getByTestId('layer-row')).toHaveCount(2);
+
+    const items = page.locator('[data-testid^="layer-item-"]');
+    await items.nth(0).click();
+    const textX = Number(await page.getByTestId('layer-x').inputValue());
+    await items.nth(1).click();
+    const imageX = Number(await page.getByTestId('layer-x').inputValue());
+
+    expect(imageX).toBeGreaterThan(textX);
+    expect(imageX).toBeGreaterThan(250);
   });
 
   test('anade texto y cambia los colores del texto y del fondo', async ({ page }) => {

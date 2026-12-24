@@ -4,7 +4,12 @@ export const TEXT_LINE_HEIGHT = 1.25;
 
 export const COMPOSITION_PADDING_RATIO = 0.06;
 export const COMPOSITION_IMAGE_COLUMN_RATIO = 0.46;
+export const COMPOSITION_IMAGE_ROW_RATIO = 0.46;
 export const COMPOSITION_MAX_IMAGE_UPSCALE = 2;
+
+export type ImagePlacement = 'left' | 'right' | 'top' | 'bottom';
+
+export const IMAGE_PLACEMENTS: ImagePlacement[] = ['left', 'right', 'top', 'bottom'];
 
 export interface FontSpec {
   family: string;
@@ -47,6 +52,7 @@ export interface CompositionInput {
   font: FontSpec;
   align: Align;
   image?: NaturalSize | null;
+  imagePlacement?: ImagePlacement;
 }
 
 export interface Composition {
@@ -183,7 +189,7 @@ export function fitImageInBox(box: Box, natural: NaturalSize): ImageLayout {
   const height = Math.max(1, Math.round(natural.naturalHeight * scale));
 
   return {
-    x: Math.round(box.x),
+    x: Math.round(box.x + (box.width - width) / 2),
     y: Math.round(box.y + (box.height - height) / 2),
     width,
     height
@@ -199,23 +205,40 @@ export function composePanel(input: CompositionInput, measurer: TextMeasurer): C
   const innerWidth = Math.max(1, canvas.width - padding * 2);
   const innerHeight = Math.max(1, canvas.height - padding * 2);
   const gap = Math.max(8, Math.round(padding * 0.8));
+  const placement = input.imagePlacement ?? 'left';
 
   let image: ImageLayout | null = null;
   let textBox: Box;
 
   if (input.image && input.image.naturalWidth > 0 && input.image.naturalHeight > 0) {
-    const columnWidth = Math.max(1, Math.round(innerWidth * COMPOSITION_IMAGE_COLUMN_RATIO));
-    image = fitImageInBox(
-      { x: padding, y: padding, width: columnWidth, height: innerHeight },
-      input.image
-    );
-    const textX = image.x + image.width + gap;
-    textBox = {
-      x: textX,
-      y: padding,
-      width: Math.max(40, canvas.width - padding - textX),
-      height: innerHeight
-    };
+    if (placement === 'left' || placement === 'right') {
+      const columnWidth = Math.max(1, Math.round(innerWidth * COMPOSITION_IMAGE_COLUMN_RATIO));
+      const columnX = placement === 'left' ? padding : canvas.width - padding - columnWidth;
+      image = fitImageInBox(
+        { x: columnX, y: padding, width: columnWidth, height: innerHeight },
+        input.image
+      );
+      const textX = placement === 'left' ? columnX + columnWidth + gap : padding;
+      const textRight = placement === 'left' ? canvas.width - padding : columnX - gap;
+      textBox = {
+        x: textX,
+        y: padding,
+        width: Math.max(40, textRight - textX),
+        height: innerHeight
+      };
+    } else {
+      const rowHeight = Math.max(1, Math.round(innerHeight * COMPOSITION_IMAGE_ROW_RATIO));
+      const rowY = placement === 'top' ? padding : padding + innerHeight - rowHeight;
+      image = fitImageInBox({ x: padding, y: rowY, width: innerWidth, height: rowHeight }, input.image);
+      const textY = placement === 'top' ? rowY + rowHeight + gap : padding;
+      const textBottom = placement === 'top' ? padding + innerHeight : rowY - gap;
+      textBox = {
+        x: padding,
+        y: textY,
+        width: innerWidth,
+        height: Math.max(40, textBottom - textY)
+      };
+    }
   } else {
     textBox = {
       x: padding,

@@ -5,6 +5,7 @@ import {
   fitTextInBox,
   measureTextBlock,
   wrapText,
+  IMAGE_PLACEMENTS,
   type FontSpec,
   type TextMeasurer
 } from '../../src/model/composition';
@@ -95,5 +96,89 @@ describe('composicion del panel', () => {
     expect(image.width).toBe(100);
     expect(image.height).toBe(50);
     expect(image.y).toBe(25);
+  });
+
+  it('coloca la imagen a la derecha y el texto a su izquierda', () => {
+    const composition = composePanel(
+      {
+        canvas,
+        text: 'Texto a la izquierda',
+        font,
+        align: 'left',
+        image: { naturalWidth: 400, naturalHeight: 400 },
+        imagePlacement: 'right'
+      },
+      measurer
+    );
+
+    const image = composition.image!;
+    expect(image.x).toBeGreaterThan(canvas.width / 2);
+    expect(composition.text.x + composition.text.width).toBeLessThanOrEqual(image.x);
+    expect(composition.text.x + composition.text.width).toBeLessThanOrEqual(canvas.width);
+  });
+
+  it('coloca la imagen arriba y el texto debajo', () => {
+    const composition = composePanel(
+      {
+        canvas,
+        text: 'Texto debajo',
+        font,
+        align: 'left',
+        image: { naturalWidth: 800, naturalHeight: 400 },
+        imagePlacement: 'top'
+      },
+      measurer
+    );
+
+    const image = composition.image!;
+    expect(image.y).toBeLessThan(canvas.height / 2);
+    expect(composition.text.y).toBeGreaterThan(image.y + image.height);
+    expect(composition.text.y + composition.text.height).toBeLessThanOrEqual(canvas.height);
+  });
+
+  it('coloca la imagen abajo y el texto encima', () => {
+    const composition = composePanel(
+      {
+        canvas,
+        text: 'Texto encima',
+        font,
+        align: 'left',
+        image: { naturalWidth: 800, naturalHeight: 400 },
+        imagePlacement: 'bottom'
+      },
+      measurer
+    );
+
+    const image = composition.image!;
+    expect(image.y + image.height).toBeGreaterThan(canvas.height / 2);
+    expect(composition.text.y + composition.text.height).toBeLessThanOrEqual(image.y);
+    expect(composition.text.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it('mantiene el texto dentro del panel en cualquier colocacion', () => {
+    for (const placement of IMAGE_PLACEMENTS) {
+      const composition = composePanel(
+        {
+          canvas,
+          text: 'SIT 2026',
+          font,
+          align: 'center',
+          image: { naturalWidth: 603, naturalHeight: 603 },
+          imagePlacement: placement
+        },
+        measurer
+      );
+
+      const image = composition.image!;
+      const text = composition.text;
+      expect(image.x).toBeGreaterThanOrEqual(0);
+      expect(image.x + image.width).toBeLessThanOrEqual(canvas.width);
+      expect(image.y).toBeGreaterThanOrEqual(0);
+      expect(image.y + image.height).toBeLessThanOrEqual(canvas.height);
+      expect(text.x).toBeGreaterThanOrEqual(0);
+      expect(text.x + text.width).toBeLessThanOrEqual(canvas.width);
+      expect(text.y).toBeGreaterThanOrEqual(0);
+      expect(text.y + text.height).toBeLessThanOrEqual(canvas.height);
+    }
   });
 });

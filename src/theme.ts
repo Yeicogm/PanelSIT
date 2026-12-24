@@ -42,10 +42,10 @@ export function buildTheme(): Theme {
             borderRadius: 2,
             textTransform: 'none',
             fontWeight: 500,
-            letterSpacing: '.01em'
-          },
-          disabled: {
-            color: 'rgba(20,24,28,.58)'
+            letterSpacing: '.01em',
+            '&.Mui-disabled': {
+              color: 'rgba(20,24,28,.58)'
+            }
           }
         }
       },

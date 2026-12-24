@@ -16,9 +16,10 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import ImageIcon from '@mui/icons-material/Image';
+import { ESCUDO_URL, loadEscudoFile } from '../brand';
 import { browserTextMeasurer } from '../canvas/measure';
 import { FONTS } from '../fonts';
-import { composePanel, TEXT_LINE_HEIGHT } from '../model/composition';
+import { composePanel, TEXT_LINE_HEIGHT, type ImagePlacement } from '../model/composition';
 import {
   DEFAULT_FONT_FAMILY,
   DEFAULT_PANEL_HEIGHT,
@@ -28,7 +29,29 @@ import {
 } from '../model/project';
 import type { WizardComposition } from '../state/context';
 
-const STEPS = ['Texto', 'Imagen', 'Listo'];
+type WizardStep = 'text' | 'image' | 'placement' | 'done';
+type ImageSource = 'file' | 'escudo';
+
+const STEP_LABELS: Record<WizardStep, string> = {
+  text: 'Texto',
+  image: 'Imagen',
+  placement: 'Colocacion',
+  done: 'Listo'
+};
+
+const PLACEMENT_LABELS: Record<ImagePlacement, string> = {
+  left: 'Izquierda',
+  right: 'Derecha',
+  top: 'Arriba',
+  bottom: 'Abajo'
+};
+
+const PLACEMENT_DESCRIPTIONS: Record<ImagePlacement, string> = {
+  left: 'La imagen quedara a la izquierda y el texto a su derecha.',
+  right: 'La imagen quedara a la derecha y el texto a su izquierda.',
+  top: 'La imagen quedara arriba y el texto debajo.',
+  bottom: 'La imagen quedara abajo y el texto encima.'
+};
 
 const PREVIEW_WIDTH = 320;
 const PREVIEW_SCALE = PREVIEW_WIDTH / DEFAULT_PANEL_WIDTH;
@@ -68,17 +91,29 @@ interface WizardBodyProps {
 }
 
 function WizardBody({ onClose, onCreate }: WizardBodyProps) {
-  const [step, setStep] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
   const [text, setText] = useState('');
   const [fontFamily, setFontFamily] = useState(DEFAULT_FONT_FAMILY);
   const [fontWeight, setFontWeight] = useState<FontWeight>(400);
   const [align, setAlign] = useState<Align>('left');
   const [wantsImage, setWantsImage] = useState(false);
+  const [imageSource, setImageSource] = useState<ImageSource | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ naturalWidth: number; naturalHeight: number } | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [placement, setPlacement] = useState<ImagePlacement>('left');
+  const [imageError, setImageError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+
+  const hasImage = wantsImage && imageFile !== null;
+
+  const steps = useMemo<WizardStep[]>(
+    () => ['text', 'image', ...(hasImage ? (['placement'] as WizardStep[]) : []), 'done'],
+    [hasImage]
+  );
+  const step = steps[Math.min(stepIndex, steps.length - 1)];
+  const isLastStep = step === 'done';
 
   useEffect(() => {
     return () => {
@@ -107,6 +142,24 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
       });
   }, []);
 
+  const handlePickEscudo = useCallback(async () => {
+    setImageError(null);
+    try {
+      const file = await loadEscudoFile();
+      setImageSource('escudo');
+      handleImageChange(file);
+    } catch {
+      setImageError('No se pudo cargar el escudo de Marbella.');
+    }
+  }, [handleImageChange]);
+
+  const handleNoImage = useCallback(() => {
+    setWantsImage(false);
+    setImageSource(null);
+    handleImageChange(null);
+    setStepIndex(hasImage ? steps.length - 2 : steps.length - 1);
+  }, [handleImageChange, hasImage, steps.length]);
+
   const composition = useMemo(
     () =>
       composePanel(
@@ -119,11 +172,12 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
           text,
           font: { family: fontFamily, weight: fontWeight },
           align,
-          image: naturalSize
+          image: naturalSize,
+          imagePlacement: placement
         },
         browserTextMeasurer
       ),
-    [text, fontFamily, fontWeight, align, naturalSize]
+    [text, fontFamily, fontWeight, align, naturalSize, placement]
   );
 
   const handleCreate = useCallback(async () => {
@@ -134,16 +188,21 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
         fontFamily,
         fontWeight,
         align,
-        imageFile
+        imageFile,
+        imagePlacement: placement
       });
       onClose();
     } finally {
       setBusy(false);
     }
-  }, [onCreate, onClose, text, fontFamily, fontWeight, align, imageFile]);
+  }, [onCreate, onClose, text, fontFamily, fontWeight, align, imageFile, placement]);
 
   const canContinue =
-    step === 0 ? text.trim().length > 0 : step === 1 ? !wantsImage || imageFile !== null : true;
+    step === 'text'
+      ? text.trim().length > 0
+      : step === 'image'
+        ? !wantsImage || imageFile !== null
+        : true;
 
   const preview = (
     <Box sx={{ width: PREVIEW_WIDTH, maxWidth: '100%', mx: 'auto' }}>
@@ -211,18 +270,18 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
   return (
     <>
       <DialogTitle sx={{ pb: 0 }}>
-        <Typography variant="h3" sx={{ fontSize: 17, fontWeight: 700 }}>
+        <Typography variant="h3" component="span" sx={{ fontSize: 17, fontWeight: 700 }}>
           Asistente de panel
         </Typography>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-          Escribe el texto, elige si quieres una imagen y el panel se arma solo.
+        <Typography component="span" sx={{ fontSize: 12, color: 'text.secondary', display: 'block' }}>
+          Escribe el texto, elige la imagen y donde colocarla, y el panel se arma solo.
         </Typography>
       </DialogTitle>
       <DialogContent>
-        <Stepper activeStep={step} sx={{ py: 2, mb: 1 }}>
-          {STEPS.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
+        <Stepper activeStep={stepIndex} sx={{ py: 2, mb: 1 }}>
+          {steps.map((item) => (
+            <Step key={item}>
+              <StepLabel>{STEP_LABELS[item]}</StepLabel>
             </Step>
           ))}
         </Stepper>
@@ -236,7 +295,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
           }}
         >
           <Box>
-            {step === 0 && (
+            {step === 'text' && (
               <Stack spacing={2}>
                 <TextField
                   label="Texto del panel"
@@ -304,11 +363,11 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
               </Stack>
             )}
 
-            {step === 1 && (
+            {step === 'image' && (
               <Stack spacing={2}>
                 <Typography sx={{ fontSize: 13 }}>
-                  ¿Quieres usar una imagen en el panel? Colocada a la izquierda y el texto a su
-                  derecha, ajustando el tamaño para que todo encaje.
+                  ¿Quieres usar una imagen en el panel? Elige de donde sale y despues donde se
+                  coloca.
                 </Typography>
                 <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
                   <Button
@@ -319,28 +378,35 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                     Si, con imagen
                   </Button>
                   <Button
-                    variant="outlined"
-                    onClick={() => {
-                      setWantsImage(false);
-                      handleImageChange(null);
-                      setStep(2);
-                    }}
+                    variant={wantsImage ? 'outlined' : 'contained'}
+                    onClick={handleNoImage}
                     data-testid="wizard-image-no"
                   >
                     No, solo texto
                   </Button>
                 </Stack>
                 {wantsImage && (
-                  <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      startIcon={<ImageIcon />}
-                      onClick={() => imageInputRef.current?.click()}
-                      data-testid="wizard-image-pick"
-                    >
-                      Elegir imagen
-                    </Button>
+                  <Stack spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+                    <Typography sx={labelSx}>Origen de la imagen</Typography>
+                    <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+                      <Button
+                        variant={imageSource === 'file' ? 'contained' : 'outlined'}
+                        size="small"
+                        startIcon={<ImageIcon />}
+                        onClick={() => imageInputRef.current?.click()}
+                        data-testid="wizard-image-pick"
+                      >
+                        Elegir imagen
+                      </Button>
+                      <Button
+                        variant={imageSource === 'escudo' ? 'contained' : 'outlined'}
+                        size="small"
+                        onClick={() => void handlePickEscudo()}
+                        data-testid="wizard-image-escudo"
+                      >
+                        Escudo de Marbella
+                      </Button>
+                    </Stack>
                     <input
                       ref={imageInputRef}
                       type="file"
@@ -348,28 +414,84 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                       hidden
                       data-testid="wizard-image-input"
                       onChange={(event) => {
-                        handleImageChange(event.target.files?.[0] ?? null);
+                        const file = event.target.files?.[0] ?? null;
+                        if (file) {
+                          setImageSource('file');
+                          setImageError(null);
+                        }
+                        handleImageChange(file);
                         event.target.value = '';
                       }}
                     />
+                    {imageError && (
+                      <Typography sx={{ fontSize: 12, color: 'error.main' }}>{imageError}</Typography>
+                    )}
                     {imageFile && (
-                      <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                        {imageFile.name}
-                      </Typography>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                        <Box
+                          component="img"
+                          src={imageSource === 'escudo' ? ESCUDO_URL : previewUrl ?? ''}
+                          alt=""
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            objectFit: 'contain',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            bgcolor: '#ffffff'
+                          }}
+                        />
+                        <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+                          {imageFile.name}
+                        </Typography>
+                      </Stack>
                     )}
                   </Stack>
                 )}
               </Stack>
             )}
 
-            {step === 2 && (
+            {step === 'placement' && (
+              <Stack spacing={2}>
+                <Typography sx={{ fontSize: 13 }}>
+                  ¿Donde colocamos la imagen? El texto ocupa el espacio restante.
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive
+                  size="small"
+                  value={placement}
+                  onChange={(_event, value: ImagePlacement | null) => {
+                    if (value) {
+                      setPlacement(value);
+                    }
+                  }}
+                  data-testid="wizard-placement"
+                  sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+                >
+                  <ToggleButton value="left" data-testid="wizard-placement-left">
+                    {PLACEMENT_LABELS.left}
+                  </ToggleButton>
+                  <ToggleButton value="right" data-testid="wizard-placement-right">
+                    {PLACEMENT_LABELS.right}
+                  </ToggleButton>
+                  <ToggleButton value="top" data-testid="wizard-placement-top">
+                    {PLACEMENT_LABELS.top}
+                  </ToggleButton>
+                  <ToggleButton value="bottom" data-testid="wizard-placement-bottom">
+                    {PLACEMENT_LABELS.bottom}
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              </Stack>
+            )}
+
+            {step === 'done' && (
               <Stack spacing={1.5}>
                 <Typography sx={{ fontSize: 13 }}>
                   Todo listo. El panel usara {DEFAULT_PANEL_WIDTH}x{DEFAULT_PANEL_HEIGHT} px.
                 </Typography>
                 <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                  {imageFile
-                    ? 'La imagen quedara a la izquierda y el texto a la derecha.'
+                  {hasImage
+                    ? PLACEMENT_DESCRIPTIONS[placement]
                     : 'El texto ocupara todo el panel.'}
                 </Typography>
               </Stack>
@@ -383,17 +505,17 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
         <Button size="small" onClick={onClose} data-testid="wizard-skip" sx={{ mr: 'auto' }}>
           Ahora no
         </Button>
-        {step > 0 && (
-          <Button size="small" onClick={() => setStep(step - 1)} data-testid="wizard-back">
+        {stepIndex > 0 && (
+          <Button size="small" onClick={() => setStepIndex(stepIndex - 1)} data-testid="wizard-back">
             Atras
           </Button>
         )}
-        {step < 2 ? (
+        {!isLastStep ? (
           <Button
             variant="contained"
             size="small"
             disabled={!canContinue}
-            onClick={() => setStep(step + 1)}
+            onClick={() => setStepIndex(Math.min(stepIndex + 1, steps.length - 1))}
             data-testid="wizard-next"
           >
             Continuar
