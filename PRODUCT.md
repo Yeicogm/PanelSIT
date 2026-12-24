@@ -28,13 +28,15 @@ Flujo habitual: elegir tamaño de panel, escribir el texto, pegar o cargar una i
 
 - Composición por capas de texto e imágenes; mover, escalar, rotar, reordenar y borrar.
 - Texto: contenido, fuente, tamaño, grosor, alineación, color, rotación, posición y ancho de ajuste de línea.
-- Ocho familias OFL autohospedadas (Inter, Montserrat, Playfair Display, Bebas Neue, Lora, Roboto Mono, Kalam, Anton).
+- Asistente de composición inicial: texto, tipografía y colocación de la imagen (propia o escudo de la entidad), con ajuste automático del texto al hueco.
+- Quitar color de fondo de una imagen eligiéndolo con la pipeta, con tolerancia y suavizado.
+- Nueve familias OFL autohospedadas (Archivo, Inter, Montserrat, Playfair Display, Bebas Neue, Lora, Roboto Mono, Kalam, Anton).
 - Lienzo de 16 a 4096 px por lado; PANEL 512x384 por defecto; presets de panel y banner.
 - Exportación a PNG, JPG y WebP al tamaño exacto del panel.
 - Autoguardado en IndexedDB, archivo de proyecto .json autocontenido y deshacer/rehacer de 50 pasos.
 - PWA instalable y operativa sin conexión tras la primera visita.
 - Todo en el navegador: sin cuentas, sin analítica, sin llamadas a servidores.
-- Interfaz en español; tema claro u oscuro según el sistema.
+- Interfaz en español con el mundo visual de la entidad (tinta `#0090b1` y papel `#c9edf5` del escudo); tema claro único.
 - Decisión abierta: si la guía de estilo de la entidad entra en la herramienta como plantillas y presets, o se mantiene manual.
 
 ## Brand Commitments

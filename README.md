@@ -21,6 +21,7 @@ Al cambiar el tamano, las capas conservan su posicion y su tamano absolutos. El 
 
 ## Que hace
 
+- **Asistente de composicion**: al abrir la herramienta un asistente guiado pides el texto, eliges la fuente y decides si quieres imagen (propia o el escudo de Marbella) y donde colocarla. El panel se compone solo: el texto se ajusta al hueco disponible y la imagen conserva su proporcion.
 - Varios bloques de texto: contenido, fuente, tamano, grosor, alineacion, color, rotacion, posicion y ancho de ajuste de linea.
 - Imagenes propias por selector de archivos, arrastrar y soltar o pegar desde el portapapeles. Se mueven, escalan, rotan, reordenan y borran.
 - **Quitar color de fondo**: eliges con la pipeta un color de la imagen y se vuelve transparente, con tolerancia y suavizado para que el recorte no deje escalones. El original se conserva y el recorte se deshace con Ctrl+Z.
@@ -28,7 +29,7 @@ Al cambiar el tamano, las capas conservan su posicion y su tamano absolutos. El 
 - Autoguardado en el navegador (IndexedDB) y archivo de proyecto `.json` autocontenido con las imagenes en base64.
 - Deshacer y rehacer con 50 pasos y atajos de teclado.
 - PWA instalable: tras la primera visita sigue funcionando sin conexion, fuentes incluidas.
-- Interfaz en espanol, tema claro u oscuro segun el sistema y panel inferior desplegable en movil.
+- Interfaz en espanol con el mundo visual de la entidad (tinta `#0090b1` y papel `#c9edf5` del escudo) y panel lateral desplegable en movil.
 
 ## Stack
 
@@ -46,24 +47,31 @@ npm run test:e2e   # tests E2E (Playwright, necesita npx playwright install chro
 npm run build      # build de produccion en dist/
 npm run preview    # sirve dist/ con el mismo base que produccion
 node scripts/smoke-live.mjs   # comprueba la web ya publicada (descarga un PNG y verifica sus medidas)
+node scripts/capture-screens.mjs   # capturas de escritorio y movil en .impeccable/shots
+node scripts/extract-palette.mjs <png>   # extrae la paleta de un PNG
 ```
 
 ## Estructura
 
 ```
 src/
-  model/      logica pura: tipos, presets, geometria, historial, serializacion y validacion
+  model/      logica pura: tipos, presets, geometria, historial, serializacion,
+              validacion, composicion del panel y recorte de color de fondo
   storage/    IndexedDB, autoguardado y almacen de imagenes
   canvas/     Stage de Konva, nodos de texto e imagen y exportacion
-  ui/         barra de herramientas, panel lateral y listas
+  ui/         barra de herramientas, panel lateral, asistente y listas
   state/      reducer del proyecto y contexto de React
-  fonts.ts    las 8 familias OFL autohospedadas
+  brand.ts    activo de marca (escudo de Marbella)
+  theme.ts    tokens del mundo visual (tinta, cartulina, papel de la entidad)
+  fonts.ts    las 9 familias OFL autohospedadas
 public/
   icons/      iconos PWA (192, 512, maskable y apple-touch-icon)
-scripts/      generacion de iconos y de la fixture de pruebas
+  img/        escudo de la entidad
+scripts/      generacion de iconos y de la fixture de pruebas, capturas de
+              pantalla, paleta de PNG y comprobacion de la web publicada
 tests/
   unit/       tests unitarios (Vitest)
-  e2e/        tests end to end (Playwright)
+  e2e/        tests end to end (Playwright, escritorio y movil)
 ```
 
 ## Publicacion
