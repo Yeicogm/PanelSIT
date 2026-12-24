@@ -15,7 +15,6 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import ImageIcon from '@mui/icons-material/Image';
-import MenuIcon from '@mui/icons-material/Menu';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import RedoIcon from '@mui/icons-material/Redo';
 import SaveIcon from '@mui/icons-material/Save';
@@ -41,7 +40,6 @@ export interface ToolbarProps {
   onSaveProject: () => void;
   onExport: (format: ExportFormat) => void;
   onOpenAssistant?: () => void;
-  onTogglePanel?: () => void;
 }
 
 const AUTOSAVE_LABELS: Record<AutosaveStatus, string> = {
@@ -98,8 +96,7 @@ export function Toolbar({
   onOpenProject,
   onSaveProject,
   onExport,
-  onOpenAssistant,
-  onTogglePanel
+  onOpenAssistant
 }: ToolbarProps) {
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down('md'));
@@ -135,17 +132,6 @@ export function Toolbar({
         borderBottom: '1px solid rgba(244,241,234,.12)'
       }}
     >
-      {onTogglePanel && (
-        compact ? (
-          <IconButton onClick={onTogglePanel} aria-label="Mostrar panel" sx={COMPACT_ICON}>
-            <MenuIcon sx={{ fontSize: 22 }} />
-          </IconButton>
-        ) : (
-          <Button onClick={onTogglePanel} aria-label="Mostrar panel" sx={{ ...tool, minWidth: 0, px: 1 }}>
-            <MenuIcon fontSize="small" />
-          </Button>
-        )
-      )}
       <Box
         component="img"
         src={ESCUDO_URL}

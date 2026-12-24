@@ -3,10 +3,12 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
+import MenuIcon from '@mui/icons-material/Menu';
 import type Konva from 'konva';
 import { CanvasStage } from '../canvas/CanvasStage';
 import { buildExportFileName, exportStageToBlob, type ExportFormat } from '../canvas/export';
@@ -22,7 +24,7 @@ import { downloadBlob } from './download';
 import { OnboardingWizard } from './OnboardingWizard';
 import { SidePanel } from './SidePanel';
 import { Toolbar, type AutosaveStatus } from './Toolbar';
-import { CARTULINA } from '../theme';
+import { CARTULINA, INK } from '../theme';
 
 interface Notice {
   severity: 'success' | 'info' | 'warning' | 'error';
@@ -563,7 +565,6 @@ export function Workspace() {
         onOpenProject={(file) => void handleOpenProject(file)}
         onSaveProject={() => void handleSaveProject()}
         onExport={(format) => void handleExport(format)}
-        onTogglePanel={isMobile ? () => setPanelOpen(true) : undefined}
       />
       <Box sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {canvasArea}
@@ -587,6 +588,28 @@ export function Workspace() {
         <Drawer anchor="bottom" open={panelOpen} onClose={() => setPanelOpen(false)}>
           <Box sx={{ maxHeight: '70vh', overflowY: 'auto', width: '100vw' }}>{sidePanel}</Box>
         </Drawer>
+      )}
+      {isMobile && !panelOpen && (
+        <IconButton
+          onClick={() => setPanelOpen(true)}
+          aria-label="Mostrar panel"
+          data-testid="open-panel"
+          sx={{
+            position: 'fixed',
+            right: 16,
+            bottom: 'calc(16px + env(safe-area-inset-bottom))',
+            width: 48,
+            height: 48,
+            borderRadius: 2,
+            backgroundColor: INK,
+            color: CARTULINA,
+            boxShadow: '0 8px 20px rgba(20,24,28,.28)',
+            '&:hover': { backgroundColor: INK, filter: 'brightness(1.3)' },
+            zIndex: 3
+          }}
+        >
+          <MenuIcon sx={{ fontSize: 24 }} />
+        </IconButton>
       )}
       <OnboardingWizard
         open={wizardOpen}

@@ -18,6 +18,9 @@ blob-report
 .playwright
 .seed-output.txt
 
+# Capturas generadas por scripts/capture-screens.mjs
+.impeccable/shots/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -5,6 +5,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
@@ -15,6 +16,8 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { useTheme } from '@mui/material/styles';
 import ImageIcon from '@mui/icons-material/Image';
 import { ESCUDO_URL, loadEscudoFile } from '../brand';
 import { browserTextMeasurer } from '../canvas/measure';
@@ -28,6 +31,7 @@ import {
   type FontWeight
 } from '../model/project';
 import type { WizardComposition } from '../state/context';
+import { TEAL } from '../theme';
 
 type WizardStep = 'text' | 'image' | 'placement' | 'done';
 type ImageSource = 'file' | 'escudo';
@@ -54,7 +58,7 @@ const PLACEMENT_DESCRIPTIONS: Record<ImagePlacement, string> = {
 };
 
 const PREVIEW_WIDTH = 320;
-const PREVIEW_SCALE = PREVIEW_WIDTH / DEFAULT_PANEL_WIDTH;
+const PREVIEW_MIN_WIDTH = 160;
 
 const toggleSx = {
   borderRadius: 0,
@@ -85,6 +89,31 @@ export interface OnboardingWizardProps {
   onCreate: (input: WizardComposition) => Promise<void>;
 }
 
+/** Altura que el teclado del movil tapa, para dejar las acciones siempre visibles. */
+function useKeyboardInset(): number {
+  const [inset, setInset] = useState(0);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) {
+      return;
+    }
+    const update = () => {
+      const hidden = window.innerHeight - viewport.height - viewport.offsetTop;
+      setInset(Math.max(0, Math.round(hidden)));
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  return inset;
+}
+
 interface WizardBodyProps {
   onClose: () => void;
   onCreate: (input: WizardComposition) => Promise<void>;
@@ -105,6 +134,28 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
   const [imageError, setImageError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const [previewWidth, setPreviewWidth] = useState(PREVIEW_WIDTH);
+  const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // La vista previa se mide en tiempo real para que nunca desborde el dialogo.
+  useEffect(() => {
+    const element = previewRef.current;
+    if (!element) {
+      return;
+    }
+    const update = () => {
+      const available = Math.floor(element.clientWidth);
+      if (available > 0) {
+        setPreviewWidth(Math.max(PREVIEW_MIN_WIDTH, Math.min(PREVIEW_WIDTH, available)));
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const hasImage = wantsImage && imageFile !== null;
 
@@ -204,13 +255,15 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
         ? !wantsImage || imageFile !== null
         : true;
 
+  const previewScale = previewWidth / DEFAULT_PANEL_WIDTH;
+
   const preview = (
-    <Box sx={{ width: PREVIEW_WIDTH, maxWidth: '100%', mx: 'auto' }}>
+    <Box ref={previewRef} sx={{ width: '100%', maxWidth: PREVIEW_WIDTH, mx: 'auto', minWidth: 0 }}>
       <Box
         sx={{
           position: 'relative',
-          width: PREVIEW_WIDTH,
-          height: PREVIEW_WIDTH * (DEFAULT_PANEL_HEIGHT / DEFAULT_PANEL_WIDTH),
+          width: previewWidth,
+          height: Math.round(previewWidth * (DEFAULT_PANEL_HEIGHT / DEFAULT_PANEL_WIDTH)),
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: '#ffffff',
@@ -224,7 +277,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
             top: 0,
             width: DEFAULT_PANEL_WIDTH,
             height: DEFAULT_PANEL_HEIGHT,
-            transform: 'scale(' + PREVIEW_SCALE + ')',
+            transform: 'scale(' + previewScale + ')',
             transformOrigin: 'top left'
           }}
         >
@@ -277,24 +330,50 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
           Escribe el texto, elige la imagen y donde colocarla, y el panel se arma solo.
         </Typography>
       </DialogTitle>
-      <DialogContent>
-        <Stepper activeStep={stepIndex} sx={{ py: 2, mb: 1 }}>
-          {steps.map((item) => (
-            <Step key={item}>
-              <StepLabel>{STEP_LABELS[item]}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+      <DialogContent sx={{ px: { xs: 2, md: 3 } }}>
+        {compact ? (
+          <Box sx={{ pt: 1.5, pb: 1 }}>
+            <Typography
+              sx={{
+                fontSize: 11,
+                letterSpacing: '.14em',
+                textTransform: 'uppercase',
+                color: 'text.secondary'
+              }}
+            >
+              Paso {stepIndex + 1} de {steps.length} · {STEP_LABELS[step]}
+            </Typography>
+            <LinearProgress
+              variant="determinate"
+              value={((stepIndex + 1) / steps.length) * 100}
+              sx={{
+                mt: 1,
+                height: 3,
+                borderRadius: 0,
+                backgroundColor: 'rgba(20,24,28,.12)',
+                '& .MuiLinearProgress-bar': { backgroundColor: TEAL }
+              }}
+            />
+          </Box>
+        ) : (
+          <Stepper activeStep={stepIndex} sx={{ py: 2, mb: 1 }}>
+            {steps.map((item) => (
+              <Step key={item}>
+                <StepLabel>{STEP_LABELS[item]}</StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        )}
 
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 320px' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 320px' },
             gap: 3,
             alignItems: 'start'
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             {step === 'text' && (
               <Stack spacing={2}>
                 <TextField
@@ -302,7 +381,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                   size="small"
                   multiline
                   minRows={3}
-                  autoFocus
+                  autoFocus={!compact}
                   value={text}
                   placeholder="Escribe aqui el texto del panel"
                   onChange={(event) => setText(event.target.value)}
@@ -339,7 +418,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                     }
                   }}
                   data-testid="wizard-weight"
-                  sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+                  sx={{ flexWrap: 'wrap', '& .MuiToggleButtonGroup-grouped': toggleSx }}
                 >
                   <ToggleButton value={400}>Normal</ToggleButton>
                   <ToggleButton value={700}>Negrita</ToggleButton>
@@ -354,7 +433,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                     }
                   }}
                   data-testid="wizard-align"
-                  sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+                  sx={{ flexWrap: 'wrap', '& .MuiToggleButtonGroup-grouped': toggleSx }}
                 >
                   <ToggleButton value="left">Izquierda</ToggleButton>
                   <ToggleButton value="center">Centro</ToggleButton>
@@ -466,7 +545,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
                     }
                   }}
                   data-testid="wizard-placement"
-                  sx={{ '& .MuiToggleButtonGroup-grouped': toggleSx }}
+                  sx={{ flexWrap: 'wrap', '& .MuiToggleButtonGroup-grouped': toggleSx }}
                 >
                   <ToggleButton value="left" data-testid="wizard-placement-left">
                     {PLACEMENT_LABELS.left}
@@ -501,7 +580,7 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
           {preview}
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: 3, pb: { xs: 'calc(8px + env(safe-area-inset-bottom))', md: 2 } }}>
         <Button size="small" onClick={onClose} data-testid="wizard-skip" sx={{ mr: 'auto' }}>
           Ahora no
         </Button>
@@ -537,8 +616,27 @@ function WizardBody({ onClose, onCreate }: WizardBodyProps) {
 }
 
 export function OnboardingWizard({ open, onClose, onCreate }: OnboardingWizardProps) {
+  const keyboardInset = useKeyboardInset();
+  const theme = useTheme();
+  const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth data-testid="wizard">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      fullScreen={fullScreen}
+      data-testid="wizard"
+      slotProps={{
+        paper: {
+          sx: {
+            paddingBottom: keyboardInset > 0 ? `${keyboardInset}px` : undefined,
+            transition: 'padding-bottom .15s ease-out'
+          }
+        }
+      }}
+    >
       {open && <WizardBody onClose={onClose} onCreate={onCreate} />}
     </Dialog>
   );
