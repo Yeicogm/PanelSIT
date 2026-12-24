@@ -53,6 +53,9 @@ node scripts/extract-palette.mjs <png>   # extrae la paleta de un PNG
 
 ## Estructura
 
+Para el mapa tecnico (flujo de datos, fronteras entre carpetas, donde tocar cada
+cosa e invariantes del modelo), ver [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
 ```
 src/
   model/      logica pura: tipos, presets, geometria, historial, serializacion,

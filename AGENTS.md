@@ -24,6 +24,7 @@ Panel SIT es un creador de paneles que corre entero en el navegador: React 19 + 
 - `src/fonts.ts` — las 9 familias OFL autohospedadas (`@fontsource`): Archivo, Inter, Montserrat, Playfair Display, Bebas Neue, Lora, Roboto Mono, Kalam y Anton.
 - `scripts/` — generacion de iconos PWA y de la fixture de imagen de las pruebas, capturas de pantalla, paleta de PNG y comprobacion de la web ya publicada.
 - `tests/unit/`, `tests/e2e/` — tests unitarios (Vitest) y end to end (Playwright, con `app.spec.ts` de escritorio y `mobile.spec.ts` de movil).
+- `ARCHITECTURE.md` — mapa tecnico: flujo de datos, que responsabilidad tiene cada carpeta, donde tocar cada cosa e invariantes que no se pueden romper.
 
 ## Convenciones de codigo
 
@@ -34,6 +35,7 @@ Panel SIT es un creador de paneles que corre entero en el navegador: React 19 + 
 - La interfaz esta en espanol; los codigos y los identificadores tecnicos, en ingles.
 - Lo que depende del navegador (`document`, `indexedDB`, `canvas`) vive en `src/storage/`, `src/canvas/`, `src/fonts.ts`, `src/brand.ts` y `src/ui/`; el modelo no.
 - Las reglas de diseno (colores, tipografia, mundo visual) estan en `DESIGN.md` y la verdad de producto en `PRODUCT.md`: consultalas antes de tocar la interfaz.
+- Antes de cambiar el flujo de datos o la estructura de archivos, lee `ARCHITECTURE.md`: ahi esta el mapa de capas, el patron de las acciones y la lista de invariantes.
 
 ## Reglas del dominio
 
